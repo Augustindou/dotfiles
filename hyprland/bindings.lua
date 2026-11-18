@@ -47,3 +47,8 @@ o.bind("ALT + Q", "Close window", hl.dsp.window.close())
 
 hl.unbind("SUPER + TAB")
 o.bind("SUPER + TAB", "Former workspace", hl.dsp.focus({ workspace = "previous" }))
+
+-- Only workspaces 1-9 (hypr/workspaces.lua); drop Omarchy's binds for 10.
+hl.unbind("SUPER + code:19")
+hl.unbind("SUPER + SHIFT + code:19")
+hl.unbind("SUPER + SHIFT + ALT + code:19")

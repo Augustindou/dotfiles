@@ -19,6 +19,20 @@ dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/boo
 -- hypr/scratchpad.lua owns the workspace.
 package.loaded["default.hypr.qconsole"] = true
 
+-- Omarchy gives every monitor its own block of ten workspaces
+-- (default/hypr/monitor-workspaces.lua), and there is no flag to turn that off.
+-- hypr/workspaces.lua loads in its place: workspaces are global, 1-7 go on the
+-- external display and 8-9 on the laptop panel. A preload rather than
+-- package.loaded, because Omarchy's bindings need the module to set o.workspaces
+-- once the helpers have loaded.
+package.loaded["default.hypr.monitor-workspaces"] = nil
+package.preload["default.hypr.monitor-workspaces"] = function()
+	return require("hypr.workspaces")
+end
+
+-- Your own gestures replace Omarchy's defaults.
+omarchy_default_gestures = false
+
 -- Load Omarchy defaults.
 require("default.hypr.omarchy")
 
