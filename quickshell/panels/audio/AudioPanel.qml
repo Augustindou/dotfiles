@@ -717,9 +717,10 @@ Panel {
               Text {
                 id: heroLabel
                 textFormat: Text.PlainText
-                // One short live status line: the output in use.
+                // One short live status line: muted, or the output volume.
                 text: (!root.sink ? "No output"
-                  : (root.outputMuted ? "Muted · " : "") + root.nodeLabel(root.sink)).toUpperCase()
+                  : root.outputMuted ? "Muted"
+                  : Math.round(root.outputVolume * 100) + "%").toUpperCase()
                 color: Qt.darker(root.bar.foreground, 1.4)
                 font.family: root.bar.fontFamily
                 font.pixelSize: Style.font.caption
