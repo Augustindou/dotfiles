@@ -164,7 +164,6 @@ bind("SUPER + PRINT", run(apps.color_picker))
 bind("SUPER + CTRL + N", run(apps.wifi))
 bind("SUPER + CTRL + B", run(apps.bluetooth))
 bind("SUPER + CTRL + A", run(apps.audio))
-bind("SUPER + CTRL + D", run(apps.displays))
 bind("XF86Display", run(apps.displays))
 
 -- Volume (ALT for 1% steps), mic
