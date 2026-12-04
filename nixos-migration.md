@@ -124,7 +124,7 @@ rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copyin
   - status pills: Wi-Fi, Bluetooth, battery (laptop), volume
   - later: tray, notification indicator
 - [ ] 3. Popup frame: anchored under the bar, keyboard focus, Esc to close
-- [ ] 4. Popups, the only mouse UI (no separate control center). Open from a pill click or a key; fully keyboard-driven:
+- [ ] 4. Popups, the only mouse UI (no separate control center). Open from a pill click or a key; fully keyboard-driven. **Ported from Omarchy's panels** (network, bluetooth, audio, monitor; MIT), with their `omarchy-*` scripts replaced by direct commands, then tweaked:
   - Wi-Fi: pick a network, enter a password
   - Bluetooth: connect/disconnect known devices, pair a new one
   - Audio: pick output **and input** device, mute mic, volume

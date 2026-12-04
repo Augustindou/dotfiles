@@ -42,8 +42,10 @@ in
     lua-language-server
     basedpyright
     rust-analyzer
-    typescript-go # tsgo
-    kotlin-lsp # check the attribute name; drop if missing
+    typescript
+    # TypeScript 7 is the Go port; its `tsc --lsp` is the server nvim starts as `tsgo`.
+    (writeShellScriptBin "tsgo" ''exec ${typescript}/bin/tsc "$@"'')
+    # JetBrains' kotlin-lsp isn't in nixpkgs; add it with the Android/Kotlin step.
     stylua
     prettierd
     rustfmt

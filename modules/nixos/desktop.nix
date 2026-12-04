@@ -45,6 +45,7 @@ in
     hyprsunset
     hyprpicker
     libnotify
+    qrencode # Wi-Fi QR code panel
     wl-clipboard
     cliphist
 

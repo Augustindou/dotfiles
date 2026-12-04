@@ -28,9 +28,9 @@ in
     slack
     thunderbird
     spotify
-    stremio
+    stremio-linux-shell
     mpv
-    libreoffice-fresh
+    libreoffice
     papers
   ];
 
@@ -69,6 +69,7 @@ in
   };
 
   home.pointerCursor = {
+    enable = true;
     name = "BreezeX-RosePine-Linux";
     package = pkgs.rose-pine-cursor;
     size = 24;
