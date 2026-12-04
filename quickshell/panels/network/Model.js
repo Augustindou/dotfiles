@@ -1,0 +1,209 @@
+// Ported from Omarchy (MIT), github.com/omacom/omarchy, shell/plugins/panels/network/Model.js
+// NetworkManager turns dBm into its 0-100 strength with two formulas: scan
+// results map -100..-40 dBm linearly onto 0..100, and the connected access
+// point's station refresh uses dBm + 120 (floor 30 at -90 dBm). The same link
+// reads 83 after a scan and 70 between scans at -50 dBm. The two only meet at
+// -70 dBm, so every cut-off leaves a few dB where they disagree; these keep
+// those bands to about 4 dB: full from -60 dBm (-64 for scan results), three
+// from -70, two from -80 (-76), one down to about -90.
+function wifiIconFor(strength) {
+  var icons = ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"]
+  var index = strength >= 60 ? 4 : strength >= 50 ? 3 : strength >= 40 ? 2 : strength >= 15 ? 1 : 0
+  return icons[index]
+}
+
+// The connected network's own strength comes from the access points
+// Quickshell grouped under its SSID. When it has none (an OWE transition-mode
+// network between scans files the in-use access point under its hidden
+// "_owetm_" twin), fall back to the strength NetworkManager reports for the
+// access point in use.
+function connectedSignalStrength(networkStrength, activeApSignal) {
+  var strength = Math.round((networkStrength || 0) * 100)
+  if (strength > 0) return strength
+  return activeApSignal > 0 ? activeApSignal : strength
+}
+
+// Reads `nmcli -t -f IN-USE,SIGNAL device wifi list` output, where the in-use
+// access point is the row marked "*".
+function parseActiveApSignal(raw) {
+  var lines = String(raw || "").split(/\r?\n/)
+  for (var i = 0; i < lines.length; i++) {
+    var match = /^\*:(\d+)$/.exec(lines[i].trim())
+    if (match) return parseInt(match[1], 10)
+  }
+  return -1
+}
+
+function connectivityState(kind, connectivity, states, checksEnabled, limitedSettled) {
+  if (kind === "disconnected") return "none"
+  // Ignore stale cached results when the operator has disabled probing.
+  if (!checksEnabled) return "unknown"
+  if (connectivity === states.Portal) return "portal"
+  // NetworkManager reports Limited for every fresh link until its first probe
+  // answers, so it is only an outage once it has held.
+  if (connectivity === states.Limited) return limitedSettled ? "limited" : "unknown"
+  if (connectivity === states.Full) return "full"
+  if (connectivity === states.None) return "none"
+  return "unknown"
+}
+
+function connectionIcon(kind, signalStrength, connectivity) {
+  var restricted = connectivity === "portal" || connectivity === "limited"
+  if (kind === "wifi") return restricted ? "󰤩" : wifiIconFor(signalStrength)
+  if (kind === "ethernet") return restricted ? "󰈂" : "󰈀"
+  return "󰤮"
+}
+
+// Ethernet shows its negotiated link speed beside the hero name.
+function decodeIwSsid(value) {
+  var raw = String(value || "")
+
+  try {
+    var encoded = ""
+
+    for (var i = 0; i < raw.length; i++) {
+      if (raw[i] === "\\" && raw[i + 1] === "x" && /^[0-9a-f]{2}$/i.test(raw.substring(i + 2, i + 4))) {
+        var hex = raw.substring(i + 2, i + 4)
+        var byte = parseInt(hex, 16)
+        encoded += byte < 32 || byte === 127 ? encodeURIComponent(raw.substring(i, i + 4)) : "%" + hex
+        i += 3
+      } else {
+        encoded += encodeURIComponent(raw[i])
+      }
+    }
+
+    return decodeURIComponent(encoded)
+  } catch (error) {
+    return raw
+  }
+}
+
+function parseKeyValue(raw) {
+  var next = {}
+  var lines = String(raw || "").split("\n")
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i]
+    if (!line) continue
+    var idx = line.indexOf("\t")
+    if (idx === -1) continue
+    var key = line.substring(0, idx)
+    var value = line.substring(idx + 1)
+    next[key] = key === "ssid" ? decodeIwSsid(value) : value.trim()
+  }
+  return next
+}
+
+// Ping and loss only mean something once the internet is reachable. Behind a
+// portal, on a limited link or offline every probe is lost by design, so the
+// rows read "--" instead of a "Timeout" and "100%" that just restate that.
+// `hasSamples` false means no probe has come back yet, which is different from
+// a probe that timed out. The rows stay mounted through that gap and read "--"
+// so the grid doesn't reflow a second after the panel opens.
+function wifiRow(network) {
+  if (!network) return null
+  // Primitives only: rows become list-model data, so a WifiNetwork here puts a
+  // live QObject wrapper in every delegate's var property. NetworkManager churn
+  // (scans, AP removals) can destroy the object while a delegate is still
+  // incubating, which segfaults quickshell in wrap_slowPath on the dangling
+  // wrapper. Callers that need the object resolve it via networkForSsid().
+  return {
+    connected: !!network.connected,
+    known: !!network.known,
+    ssid: network.name || "",
+    signal: Math.round((network.signalStrength || 0) * 100),
+    security: network.security
+  }
+}
+
+// Every listed network's state as one comparable value. A network can connect,
+// drop, be saved or be forgotten without the list itself changing.
+function wifiStateKey(networks) {
+  var list = networks || []
+  var keys = []
+  for (var i = 0; i < list.length; i++) {
+    var n = list[i]
+    if (n) keys.push([n.name || "", !!n.connected, !!n.known, !!n.stateChanging, n.security].join("\u001f"))
+  }
+  return keys.sort().join("\u001e")
+}
+
+// `held` is the list on screen, passed while a passphrase is being typed: its
+// rows keep their place and their last signal reading, so a scan doesn't
+// reshuffle the list (or rebuild it over a signal wobble) under the prompt.
+// New networks slot in by signal after them; connected and known still lead,
+// so the section headers stay right.
+function sortWifiRows(rows, held) {
+  var nets = Array.isArray(rows) ? rows.slice() : []
+  // No prototype, so an SSID like "hasOwnProperty" is just a key.
+  var place = Object.create(null)
+  var heldList = Array.isArray(held) ? held : []
+  for (var i = 0; i < heldList.length; i++) {
+    if (heldList[i]) place[heldList[i].ssid] = i
+  }
+  nets = nets.map(function(row) {
+    if (!(row.ssid in place)) return row
+    var copy = {}
+    for (var key in row) copy[key] = row[key]
+    copy.signal = heldList[place[row.ssid]].signal
+    return copy
+  })
+  nets.sort(function(a, b) {
+    if (a.connected !== b.connected) return a.connected ? -1 : 1
+    if (a.known !== b.known) return a.known ? -1 : 1
+    var aHeld = a.ssid in place
+    var bHeld = b.ssid in place
+    if (aHeld !== bHeld) return aHeld ? -1 : 1
+    if (aHeld) return place[a.ssid] - place[b.ssid]
+    return b.signal - a.signal
+  })
+  return nets
+}
+
+function wifiSectionTitle(wifiNetworks, index, tr) {
+  var t = typeof tr === "function" ? tr : function(key, english) { return english }
+  var networks = Array.isArray(wifiNetworks) ? wifiNetworks : []
+  if (index < 0 || index >= networks.length) return ""
+
+  var net = networks[index]
+  if (!net) return ""
+
+  if (net.known && index === 0) return t("network.knownNetworks", "KNOWN NETWORKS")
+  if (!net.known && (index === 0 || (networks[index - 1] && networks[index - 1].known))) return t("network.otherNetworks", "OTHER NETWORKS")
+  return ""
+}
+
+// OWE (Enhanced Open) encrypts traffic without authenticating the user, so it
+// has no credentials to collect. The panel's lock is a credentials-required
+// affordance, so OWE should neither show it nor open its attached prompt.
+function requiresCredentials(security, openSecurity, oweSecurity) {
+  // Only explicit passwordless types bypass the prompt. Unknown security
+  // stays credentialed as the conservative fallback.
+  return security !== openSecurity && security !== oweSecurity
+}
+
+function canForgetNetwork(network) {
+  return !!(network && network.known && !network.connected)
+}
+
+function networkFailureReason(reason, needsCredentials, reasons, tr) {
+  var t = typeof tr === "function" ? tr : function(key, english) { return english }
+  var r = reasons || {}
+  if (needsCredentials && reason === r.NoSecrets) return t("network.passphraseRequired", "Passphrase required")
+  if (needsCredentials && reason === r.WifiAuthTimeout) return t("network.wrongPassword", "Wrong password")
+  if (reason === r.WifiNetworkLost) return t("network.networkLost", "Network lost")
+  if (reason === r.WifiClientDisconnected) return t("network.disconnected", "Disconnected")
+  if (reason === r.WifiClientFailed) return t("network.connectionFailed", "Connection failed")
+  return t("network.failedToConnect", "Failed to connect")
+}
+
+// Whether a failed connect should reopen the passphrase prompt. NoSecrets
+// means credentials are missing only for a network that actually uses them.
+// An auth timeout on such a network means the saved passphrase is wrong (the
+// same profile a first failed attempt leaves behind as "known"), so the user
+// needs a chance to re-enter it -- connectWithPsk overwrites the stored PSK on
+// submit.
+function shouldRepromptPassphrase(reason, needsCredentials, reasons) {
+  var r = reasons || {}
+  if (!needsCredentials) return false
+  return reason === r.NoSecrets || reason === r.WifiAuthTimeout
+}

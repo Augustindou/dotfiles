@@ -17,7 +17,6 @@ end
 dialog({ class = apps.tui_class })
 dialog({ class = "(xdg-desktop-portal-gtk|folio-chooser|hyprpolkitagent|org.hyprland.polkitagent)" })
 dialog({ title = "^(Open.*Files?|Open [Ff]older.*|Save.*Files?|Save.*As|Save|All Files|.*wants to (open|save).*|[Cc]hoose.*)$" })
-dialog({ class = "nwg-displays" })
 
 -- Folio's preview and Omaview size themselves.
 hl.window_rule({ match = { class = "folio-preview" }, float = true })

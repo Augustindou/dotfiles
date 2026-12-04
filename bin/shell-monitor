@@ -1,0 +1,163 @@
+#!/usr/bin/env bash
+# Monitor state and changes for the shell's display panel, through hyprctl
+# (Hyprland Lua config: `hyprctl eval 'hl.monitor({...})'`) and
+# brightnessctl / ddcutil. Changes apply at runtime only: they last until
+# Hyprland reloads its config (put lasting ones in hypr/monitors.lua).
+# Simplified from Omarchy's omarchy-monitor-state, omarchy-hyprland-monitor-*
+# and omarchy-brightness-display* (MIT, github.com/omacom/omarchy).
+#
+#   shell-monitor state
+#   shell-monitor brightness <name> [<percent>%]
+#   shell-monitor scale <name> <scale>
+#   shell-monitor resolution <name> <WIDTHxHEIGHT[@RATE]>
+#   shell-monitor rotate <name> <0|90|180|270>
+#   shell-monitor mirror on|off
+#   shell-monitor layout <name>=<X>x<Y>...
+
+set -uo pipefail
+
+internal_re='^(eDP|LVDS|DSI)-'
+
+monitors() {
+  hyprctl monitors all -j
+}
+
+# One field of one monitor, from `hyprctl monitors all -j`.
+field() {
+  monitors | jq -r --arg name "$1" ".[] | select(.name == \$name) | $2"
+}
+
+# Connector names go into Lua code: only plain ones may pass.
+check_name() {
+  [[ $1 =~ ^[A-Za-z0-9._-]+$ ]] || { echo "bad monitor name: $1" >&2; exit 1; }
+}
+
+# The current mode of a monitor, as hl.monitor wants it.
+current_mode() {
+  field "$1" '"\(.width)x\(.height)@\(.refreshRate)"'
+}
+
+current_position() {
+  field "$1" '"\(.x)x\(.y)"'
+}
+
+apply() {
+  hyprctl eval "$*" >/dev/null
+}
+
+# ---- Brightness: brightnessctl for the laptop panel, DDC/CI for externals.
+
+ddc_bus() {
+  local cache="${XDG_RUNTIME_DIR:-/tmp}/shell-monitor-ddc-$1"
+  if [[ ! -s $cache ]]; then
+    command -v ddcutil >/dev/null || return 1
+    ddcutil --skip-ddc-checks detect --brief 2>/dev/null | awk -v monitor="$1" '
+      /I2C bus:/ { bus = $NF; sub(/^.*\/i2c-/, "", bus) }
+      /DRM connector:/ { c = $NF; sub(/^card[0-9]+-/, "", c); if (c == monitor && bus != "") { print bus; exit } }
+    ' >"$cache"
+  fi
+  [[ -s $cache ]] && cat "$cache"
+}
+
+brightness() {
+  local name=$1 value=${2:-} bus
+  if [[ $name =~ $internal_re ]]; then
+    if [[ -n $value ]]; then
+      brightnessctl -c backlight -m set "$value" | awk -F, '{ sub(/%/, "", $4); print $4 }'
+    else
+      brightnessctl -c backlight -m | awk -F, '{ sub(/%/, "", $4); print $4 }'
+    fi
+    return
+  fi
+  bus=$(ddc_bus "$name") || { echo unavailable; return; }
+  if [[ -n $value ]]; then
+    ddcutil --bus "$bus" --noverify setvcp 10 "${value%\%}" >/dev/null && echo "${value%\%}"
+  else
+    ddcutil --bus "$bus" --terse getvcp 10 2>/dev/null | awk '{ print $4 }'
+  fi
+}
+
+# ---- The panel's state, one item per line:
+#   brightness of the focused monitor, internal name, external name,
+#   enabled internal name, mirrored monitor, focused name, focused scale,
+#   all monitors as JSON, "on" while a monitor mirrors another.
+state() {
+  local json focused names brightness_json mirroring
+  json=$(monitors | jq '
+    (map({key: (.id | tostring), value: .name}) | from_entries) as $names
+    | map(.mirrorOf = (if (.mirrorOf // "none") == "none" then "none" else ($names[.mirrorOf | tostring] // .mirrorOf) end))')
+  focused=$(jq -r '[.[] | select(.focused == true)][0].name // ""' <<<"$json")
+
+  brightness_json="{}"
+  while read -r name; do
+    [[ -n $name ]] || continue
+    level=$(brightness "$name" 2>/dev/null)
+    [[ $level =~ ^[0-9]+$ ]] && brightness_json=$(jq --arg n "$name" --argjson v "$level" '. + {($n): $v}' <<<"$brightness_json")
+  done < <(jq -r '.[] | select(.disabled != true) | .name' <<<"$json")
+
+  jq -r --arg f "$focused" '.[$f] // "" | tostring' <<<"$brightness_json"
+  jq -r '
+    def internal: test("^(eDP|LVDS|DSI)-");
+    ([.[] | select(.name | internal)][0].name // ""),
+    ([.[] | select((.name | internal) | not)][0].name // ""),
+    ([.[] | select((.name | internal) and .disabled != true)][0].name // ""),
+    ([.[] | select(.mirrorOf != "none") | if (.name | internal) then .mirrorOf else .name end][0] // "")
+  ' <<<"$json"
+  echo "$focused"
+  jq -r --arg f "$focused" '[.[] | select(.name == $f)][0].scale // ""' <<<"$json"
+  jq -c --argjson brightness "$brightness_json" '[.[] | {name, make, model, enabled: (.disabled != true),
+    focused: (.focused == true), width, height, physicalWidth, physicalHeight, refreshRate, scale, x, y,
+    transform, mirrorOf, availableModes: (.availableModes // []), brightness: ($brightness[.name] // null)}]' <<<"$json"
+  mirroring=$(jq -r '[.[] | select(.mirrorOf != "none")] | length' <<<"$json")
+  ((mirroring > 0)) && echo on || echo
+}
+
+case ${1:-} in
+  state) state ;;
+  brightness)
+    [[ ${2:-} == --no-osd ]] && shift
+    brightness "${2:?name}" "${3:-}"
+    ;;
+  scale)
+    check_name "$2"
+    apply "hl.monitor({ output = \"$2\", mode = \"$(current_mode "$2")\", position = \"$(current_position "$2")\", scale = ${3:?scale} })"
+    ;;
+  resolution)
+    check_name "$2"
+    [[ ${3:-} =~ ^[0-9]+x[0-9]+(@[0-9.]+)?$ ]] || { echo "bad mode" >&2; exit 1; }
+    apply "hl.monitor({ output = \"$2\", mode = \"$3\", position = \"$(current_position "$2")\", scale = $(field "$2" .scale) })"
+    ;;
+  rotate)
+    check_name "$2"
+    transform=$(( ${3:?degrees} / 90 % 4 ))
+    apply "hl.monitor({ output = \"$2\", mode = \"$(current_mode "$2")\", position = \"$(current_position "$2")\", scale = $(field "$2" .scale), transform = $transform })"
+    ;;
+  mirror)
+    internal=$(monitors | jq -r '[.[] | select(.name | test("^(eDP|LVDS|DSI)-"))][0].name // ""')
+    [[ -n $internal ]] || { echo "no laptop display to mirror" >&2; exit 1; }
+    check_name "$internal"
+    expr=""
+    while read -r external; do
+      check_name "$external"
+      if [[ ${2:-} == on ]]; then
+        expr+="hl.monitor({ output = \"$external\", mode = \"preferred\", position = \"auto\", scale = 1, mirror = \"$internal\" }) "
+      else
+        expr+="hl.monitor({ output = \"$external\", mode = \"preferred\", position = \"auto\", scale = \"auto\" }) "
+      fi
+    done < <(monitors | jq -r '.[] | select(.name | test("^(eDP|LVDS|DSI)-") | not) | .name')
+    [[ -n $expr ]] && apply "$expr"
+    ;;
+  layout)
+    shift
+    expr=""
+    for arg in "$@"; do
+      [[ $arg =~ ^([A-Za-z0-9._-]+)=(-?[0-9]+x-?[0-9]+)$ ]] || { echo "bad layout: $arg" >&2; exit 1; }
+      expr+="hl.monitor({ output = \"${BASH_REMATCH[1]}\", position = \"${BASH_REMATCH[2]}\" }) "
+    done
+    [[ -n $expr ]] && apply "$expr"
+    ;;
+  *)
+    sed -n '9,16p' "$0" >&2
+    exit 1
+    ;;
+esac

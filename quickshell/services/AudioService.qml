@@ -1,6 +1,6 @@
-// PipeWire: volume and mute of the default output, mute of the default input.
-
 pragma Singleton
+
+// PipeWire: output and input devices, the default ones, volume and mute.
 
 import QtQuick
 import Quickshell
@@ -13,6 +13,10 @@ Singleton {
     readonly property PwNode sink: Pipewire.defaultAudioSink
     readonly property PwNode source: Pipewire.defaultAudioSource
 
+    // Hardware outputs and inputs (no per-app streams).
+    readonly property var outputs: Pipewire.nodes.values.filter(n => n.audio !== null && n.isSink && !n.isStream)
+    readonly property var inputs: Pipewire.nodes.values.filter(n => n.audio !== null && !n.isSink && !n.isStream)
+
     // A node's volume and mute are only filled in while it is tracked.
     PwObjectTracker {
         objects: [root.sink, root.source].filter(node => node !== null)
@@ -21,7 +25,26 @@ Singleton {
     readonly property bool ready: sink !== null && sink.audio !== null
     readonly property real volume: ready ? sink.audio.volume : 0 // 0..1
     readonly property bool muted: ready ? sink.audio.muted : false
-    readonly property bool micMuted: source !== null && source.audio !== null ? source.audio.muted : false
+    readonly property bool micReady: source !== null && source.audio !== null
+    readonly property bool micMuted: micReady ? source.audio.muted : false
+
+    function name(node) {
+        if (node.description !== "") {
+            return node.description;
+        }
+        if (node.nickname !== "") {
+            return node.nickname;
+        }
+        return node.name;
+    }
+
+    function setDefaultOutput(node) {
+        Pipewire.preferredDefaultAudioSink = node;
+    }
+
+    function setDefaultInput(node) {
+        Pipewire.preferredDefaultAudioSource = node;
+    }
 
     function setVolume(value) {
         if (!ready) {
@@ -41,7 +64,7 @@ Singleton {
     }
 
     function toggleMicMute() {
-        if (source !== null && source.audio !== null) {
+        if (micReady) {
             source.audio.muted = !source.audio.muted;
         }
     }

@@ -1,10 +1,10 @@
-// NetworkManager, through Quickshell.Networking: is there a link, and what kind.
+pragma Singleton
+
+// NetworkManager, through Quickshell.Networking: link state, Wi-Fi networks,
+// connecting and forgetting.
 //
 // Quickshell.Networking is the newest module used here (0.3.x). If the NixOS
-// Quickshell lacks it, replace this file's body with a Process polling
-// `nmcli -t -f TYPE,STATE,CONNECTION device` and keep the same properties.
-
-pragma Singleton
+// Quickshell lacks it, this file is the one to rewrite (with nmcli).
 
 import QtQuick
 import Quickshell
@@ -25,6 +25,22 @@ Singleton {
         return wifiDevice.networks.values.find(n => n.connected) ?? null;
     }
 
+    // Wi-Fi networks in range (and saved ones), connected first, then by signal.
+    readonly property var networks: {
+        if (wifiDevice === null) {
+            return [];
+        }
+        const list = wifiDevice.networks.values.filter(n => n.name !== "");
+        list.sort((a, b) => {
+            if (a.connected !== b.connected) {
+                return a.connected ? -1 : 1;
+            }
+            return b.signalStrength - a.signalStrength;
+        });
+        return list;
+    }
+
+    readonly property bool wifiAvailable: wifiDevice !== null
     readonly property bool wifiEnabled: Networking.wifiEnabled
 
     // "ethernet", "wifi" or "none". Wired wins when both are up.
@@ -39,5 +55,24 @@ Singleton {
     }
 
     readonly property string ssid: wifiNetwork !== null ? wifiNetwork.name : ""
-    readonly property int signal: wifiNetwork !== null ? Math.round(wifiNetwork.signalStrength * 100) : 0 // 0..100
+    readonly property int signal: wifiNetwork !== null ? percent(wifiNetwork) : 0 // 0..100
+
+    function percent(network) {
+        return Math.round(network.signalStrength * 100);
+    }
+
+    function isSecured(network) {
+        return network.security !== WifiSecurityType.Open && network.security !== WifiSecurityType.Owe;
+    }
+
+    function setWifiEnabled(enabled) {
+        Networking.wifiEnabled = enabled;
+    }
+
+    // Scan for networks while something (the Wi-Fi popup) shows the list.
+    function setScanning(scanning) {
+        if (wifiDevice !== null) {
+            wifiDevice.scannerEnabled = scanning;
+        }
+    }
 }

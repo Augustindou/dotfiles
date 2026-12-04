@@ -1,9 +1,9 @@
+pragma Singleton
+
 // Colors, fonts and sizes. Everything visual reads from here.
 //
 // The palette comes from ../theme/ristretto.json (the same file the rest of the
 // dotfiles use). It is watched: editing the JSON recolors the shell live.
-
-pragma Singleton
 
 import QtQuick
 import Quickshell
@@ -69,4 +69,9 @@ Singleton {
     readonly property int spacing: 6
     readonly property int padding: 10
     readonly property int radius: 8 // same as the Hyprland window rounding
+
+    // Popups
+    readonly property int popupWidth: 340 // content width, without padding
+    readonly property int rowHeight: 32
+    readonly property int smallFontSize: 11
 }

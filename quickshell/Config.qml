@@ -1,6 +1,6 @@
-// User choices. Change things here rather than in the components.
-
 pragma Singleton
+
+// User choices. Change things here rather than in the components.
 
 import QtQuick
 import Quickshell
@@ -18,14 +18,4 @@ Singleton {
     // Volume change per scroll notch (0.05 = 5%), and the maximum (1.0 = 100%).
     readonly property real volumeStep: 0.05
     readonly property real volumeMax: 1.0
-
-    // Stopgap until the shell has its own popups: TUIs open in a terminal with
-    // this class, which Hyprland floats (window rule on class "TUI.float").
-    readonly property list<string> terminal: ["ghostty", "--class=TUI.float", "-e"]
-
-    // Full command to run a TUI in the floating terminal, for
-    // Quickshell.execDetached(Config.tui("nmtui")).
-    function tui(program) {
-        return terminal.concat([program]);
-    }
 }

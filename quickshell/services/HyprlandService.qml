@@ -1,6 +1,6 @@
-// Hyprland workspaces, as the bar wants them.
-
 pragma Singleton
+
+// Hyprland workspaces, as the bar wants them.
 
 import QtQuick
 import Quickshell
@@ -10,25 +10,46 @@ import qs
 Singleton {
     id: root
 
-    // Workspaces 1..Config.workspaceCount that have windows or are shown on a
-    // monitor, sorted by number. Empty, hidden ones are left out.
-    readonly property var workspaces: {
-        const result = [];
+    // Workspace numbers the bar shows: 1-5 always, plus any other workspace
+    // up to Config.workspaceCount that exists (has windows or is on screen).
+    readonly property var workspaceIds: {
+        const ids = [1, 2, 3, 4, 5];
         for (const workspace of Hyprland.workspaces.values) {
-            if (workspace.id < 1 || workspace.id > Config.workspaceCount) {
-                continue;
-            }
-            const occupied = workspace.toplevels.values.length > 0;
-            if (occupied || workspace.active || workspace.focused) {
-                result.push(workspace);
+            const id = workspace.id;
+            if (id >= 1 && id <= Config.workspaceCount && !ids.includes(id)) {
+                ids.push(id);
             }
         }
-        result.sort((a, b) => a.id - b.id);
-        return result;
+        ids.sort((a, b) => a - b);
+        return ids;
     }
 
-    // Only for workspaces that exist (everything in `workspaces` does).
-    function focus(workspace) {
-        workspace.activate();
+    // The HyprlandWorkspace with this number, or null if it doesn't exist.
+    function workspace(id) {
+        for (const workspace of Hyprland.workspaces.values) {
+            if (workspace.id === id) {
+                return workspace;
+            }
+        }
+        return null;
+    }
+
+    function occupied(id) {
+        const workspace = root.workspace(id);
+        return workspace !== null && workspace.toplevels.values.length > 0;
+    }
+
+    function focus(id) {
+        const workspace = root.workspace(id);
+        if (workspace !== null) {
+            workspace.activate();
+            return;
+        }
+        // An empty workspace doesn't exist yet; ask Hyprland to create it.
+        if (Hyprland.usingLua) {
+            Hyprland.dispatch("hl.dsp.focus({ workspace = \"" + id + "\" })");
+        } else {
+            Hyprland.dispatch("workspace " + id);
+        }
     }
 }

@@ -1,6 +1,6 @@
-// UPower: the laptop battery. `present` is false on the desktop.
-
 pragma Singleton
+
+// UPower: the laptop battery. `present` is false on the desktop.
 
 import QtQuick
 import Quickshell

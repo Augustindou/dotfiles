@@ -1,0 +1,109 @@
+#!/usr/bin/env bash
+# Wi-Fi actions for the shell's network panel, with nmcli.
+# Simplified from Omarchy's omarchy-network-wifi (MIT, github.com/omacom/omarchy).
+# Passphrases are read from stdin and written with `nmcli connection edit`, so
+# they never appear in a process's argv.
+#
+#   shell-wifi on | off
+#   shell-wifi connect [--password-stdin] [--identity <user>] [--interface <dev>] -- <ssid>
+#   shell-wifi disconnect [<dev>]
+#   shell-wifi forget --ssid -- <ssid>
+
+set -euo pipefail
+export LC_ALL=C
+
+# UUID of the saved Wi-Fi profile for an SSID, if any.
+profile_for() {
+  local ssid=$1 uuid type
+  while IFS=: read -r uuid type; do
+    [[ $type == 802-11-wireless ]] || continue
+    [[ $(nmcli -g 802-11-wireless.ssid connection show uuid "$uuid") == "$ssid" ]] && { echo "$uuid"; return; }
+  done < <(nmcli -t -f UUID,TYPE connection show)
+}
+
+# Write a secret through nmcli's editor on stdin.
+set_secret() {
+  local uuid=$1 property=$2 secret=$3
+  printf 'set %s %s\nsave\nquit\n' "$property" "$secret" | nmcli connection edit uuid "$uuid" >/dev/null
+}
+
+# WPA3-only networks need SAE; everything else WPA-PSK.
+psk_key_mgmt() {
+  local security
+  security=$(nmcli -t -f SSID,SECURITY device wifi list --rescan no | awk -F: -v s="$1" '$1 == s { print $2; exit }')
+  if [[ $security == *WPA3* && $security != *WPA2* && $security != *WPA1* ]]; then echo sae; else echo wpa-psk; fi
+}
+
+connect() {
+  local password="" identity="" interface="" read_password=false
+  while (($#)); do
+    case $1 in
+      --password-stdin) read_password=true ;;
+      --identity) identity=$2; shift ;;
+      --interface) interface=$2; shift ;;
+      --) shift; break ;;
+    esac
+    shift
+  done
+  local ssid=${1:?ssid}
+  $read_password && IFS= read -r password
+
+  local ifname=()
+  [[ -n $interface ]] && ifname=(ifname "$interface")
+
+  local uuid
+  uuid=$(profile_for "$ssid")
+
+  # A saved network, no new password: bring its profile up.
+  if [[ -n $uuid && -z $password ]]; then
+    nmcli --wait 28 connection up uuid "$uuid" "${ifname[@]}"
+    return
+  fi
+
+  # An open network.
+  if [[ -z $password ]]; then
+    nmcli --wait 28 device wifi connect "$ssid" "${ifname[@]}"
+    return
+  fi
+
+  if [[ -z $uuid ]]; then
+    uuid=$(cat /proc/sys/kernel/random/uuid)
+    if [[ -n $identity ]]; then
+      nmcli connection add type wifi con-name "$ssid" ssid "$ssid" connection.uuid "$uuid" \
+        wifi-sec.key-mgmt wpa-eap 802-1x.eap peap 802-1x.phase2-auth mschapv2 \
+        802-1x.identity "$identity" >/dev/null
+    else
+      nmcli connection add type wifi con-name "$ssid" ssid "$ssid" connection.uuid "$uuid" \
+        wifi-sec.key-mgmt "$(psk_key_mgmt "$ssid")" >/dev/null
+    fi
+  fi
+
+  if [[ -n $identity ]]; then
+    set_secret "$uuid" 802-1x.password "$password"
+  else
+    set_secret "$uuid" wifi-sec.psk "$password"
+  fi
+  nmcli --wait 28 connection up uuid "$uuid" "${ifname[@]}"
+}
+
+case ${1:-} in
+  on) nmcli radio wifi on ;;
+  off) nmcli radio wifi off ;;
+  connect) shift; connect "$@" ;;
+  disconnect)
+    shift
+    [[ ${1:-} == "--" ]] && shift
+    device=${1:-$(nmcli -t -f DEVICE,TYPE,STATE device status | awk -F: '$2 == "wifi" && $3 == "connected" { print $1; exit }')}
+    nmcli device disconnect "$device"
+    ;;
+  forget)
+    shift
+    while [[ ${1:-} == --* ]]; do shift; done
+    uuid=$(profile_for "${1:?ssid}")
+    [[ -n $uuid ]] && nmcli connection delete uuid "$uuid"
+    ;;
+  *)
+    echo "Usage: shell-wifi on|off | connect [--password-stdin] [--identity u] [--interface d] -- ssid | disconnect [dev] | forget --ssid -- ssid" >&2
+    exit 1
+    ;;
+esac

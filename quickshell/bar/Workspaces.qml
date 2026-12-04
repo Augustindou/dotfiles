@@ -1,62 +1,47 @@
-// Workspace buttons: only those with windows, plus the visible ones.
-// The focused one is filled with the accent color. Click to switch.
+// Workspace numbers, styled like Omarchy's bar: plain text in the bar's
+// foreground, empty workspaces dimmed, and the one shown on this screen drawn
+// as a square glyph instead of its number. Click to switch.
+
+pragma ComponentBehavior: Bound
 
 import QtQuick
+import Quickshell
+import Quickshell.Hyprland
 import qs
 import qs.services
 
 Row {
-    spacing: 2
+    id: root
+
+    // The screen of the bar this sits in, to know which workspace it shows.
+    required property ShellScreen screen
+    readonly property HyprlandMonitor monitor: Hyprland.monitorFor(screen)
+
+    spacing: 1
 
     Repeater {
-        model: HyprlandService.workspaces
+        model: HyprlandService.workspaceIds
 
-        Rectangle {
-            id: button
+        Item {
+            id: slot
 
-            required property var modelData
-            readonly property bool focused: modelData.focused
+            required property int modelData
+            readonly property bool shown: root.monitor !== null && root.monitor.activeWorkspace !== null && root.monitor.activeWorkspace.id === modelData
+            readonly property bool occupied: HyprlandService.occupied(modelData)
 
-            implicitWidth: Math.max(Theme.pillHeight, label.implicitWidth + Theme.padding)
-            implicitHeight: Theme.pillHeight
-            radius: Theme.radius
-
-            color: {
-                if (focused) {
-                    return Theme.accent;
-                }
-                if (mouse.containsMouse) {
-                    return Theme.selection;
-                }
-                return "transparent";
-            }
+            implicitWidth: 20
+            implicitHeight: Theme.barHeight
+            opacity: occupied || shown ? 1 : 0.5
 
             BarText {
-                id: label
-
                 anchors.centerIn: parent
-                text: button.modelData.id
-                font.bold: button.focused
-                // Shown on another monitor but not focused: plain foreground.
-                // Only has windows: muted.
-                color: {
-                    if (button.focused) {
-                        return Theme.darkerBackground;
-                    }
-                    if (button.modelData.active) {
-                        return Theme.foreground;
-                    }
-                    return Theme.muted;
-                }
+                text: slot.shown ? Icons.workspaceShown : slot.modelData
             }
 
             MouseArea {
-                id: mouse
-
                 anchors.fill: parent
-                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: HyprlandService.focus(button.modelData)
+                onClicked: HyprlandService.focus(slot.modelData)
             }
         }
     }

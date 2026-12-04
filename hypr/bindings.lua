@@ -160,12 +160,12 @@ bind("ALT + SHIFT + code:13", app(apps.screenshot))
 bind("SUPER + CTRL + ALT + C", app(apps.screenshot))
 bind("SUPER + PRINT", run(apps.color_picker))
 
--- Settings (stopgaps until the Quickshell popups)
-bind("SUPER + CTRL + N", app(apps.wifi))
-bind("SUPER + CTRL + B", app(apps.bluetooth))
-bind("SUPER + CTRL + A", app(apps.audio))
-bind("SUPER + CTRL + D", app(apps.displays))
-bind("XF86Display", app(apps.displays))
+-- Settings panels (Quickshell)
+bind("SUPER + CTRL + N", run(apps.wifi))
+bind("SUPER + CTRL + B", run(apps.bluetooth))
+bind("SUPER + CTRL + A", run(apps.audio))
+bind("SUPER + CTRL + D", run(apps.displays))
+bind("XF86Display", run(apps.displays))
 
 -- Volume (ALT for 1% steps), mic
 bind("XF86AudioRaiseVolume", run("wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+"), media)

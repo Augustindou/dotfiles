@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+# Ported from Omarchy (MIT), github.com/omacom/omarchy, bin/omarchy-audio-sink-availability
+# (without Omarchy's speaker-tuning case).
+#
+# Prints "<name>\t<1|0>" per sink (or source, with "sources"): 0 when every
+# port of the device is unplugged (e.g. a headphone jack with nothing in it).
+# The audio panel hides those devices. Needs pactl (pulseaudio utils).
+
+kind=sinks
+header="Sink #"
+if [[ ${1:-} == "sources" ]]; then
+  kind=sources
+  header="Source #"
+fi
+
+LC_ALL=C pactl list "$kind" 2>/dev/null | awk -v header="$header" '
+  function emit() {
+    if (name == "") return
+    print name "\t" ((port_count == 0 || available) ? 1 : 0)
+  }
+  index($0, header) == 1 { emit(); name = ""; in_ports = 0; port_count = 0; available = 0; next }
+  /^[[:space:]]*Name:/ { name = $2; next }
+  /^[[:space:]]*Ports:$/ { in_ports = 1; next }
+  in_ports && /^\tActive Port:/ { in_ports = 0; next }
+  in_ports && /^\t\t/ { port_count++; if ($0 !~ /not available/) available = 1; next }
+  END { emit() }
+'

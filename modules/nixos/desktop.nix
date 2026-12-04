@@ -45,17 +45,19 @@ in
     hyprsunset
     hyprpicker
     libnotify
-    qrencode # Wi-Fi QR code panel
+    # Used by the shell panels' helper scripts (bin/shell-*)
+    qrencode
+    jq
+    iw
+    iputils
+    pulseaudio # pactl
+    util-linux # rfkill
     wl-clipboard
     cliphist
 
     # Stopgaps, replaced one by one by Quickshell pieces (plan step 4)
     walker
     mako
-    networkmanager # nmtui
-    bluetui
-    wiremix
-    nwg-displays
 
     # Media keys
     brightnessctl

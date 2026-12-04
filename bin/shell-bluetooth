@@ -1,0 +1,51 @@
+#!/usr/bin/env bash
+# Bluetooth actions for the shell's Bluetooth panel, with bluetoothctl.
+# Simplified from Omarchy's omarchy-bluetooth / omarchy-bluetooth-power (MIT,
+# github.com/omacom/omarchy).
+#
+#   shell-bluetooth on | off
+#   shell-bluetooth connect | disconnect | pair | forget -- <address>
+
+set -u
+
+action=${1:-}
+shift || true
+[[ ${1:-} == "--" ]] && shift
+address=${1:-}
+
+bt() { timeout 25s bluetoothctl --timeout 20 "$@"; }
+
+case "$action" in
+  on)
+    # rfkill keeps the choice across reboots (a BlueZ power-off doesn't).
+    rfkill unblock bluetooth
+    sleep 1
+    timeout 5s bluetoothctl power on
+    ;;
+  off)
+    timeout 5s bluetoothctl power off
+    # Only the BlueZ controllers (hci*), not every bluetooth switch: on some
+    # laptops the platform switch cuts the USB port and the adapter vanishes.
+    for rfkill in /sys/class/rfkill/rfkill*; do
+      [[ $(cat "$rfkill/name" 2>/dev/null) == hci* ]] && rfkill block "$(cat "$rfkill/index")"
+    done
+    ;;
+  connect)
+    bluetoothctl trust "$address" >/dev/null
+    bt connect "$address"
+    ;;
+  disconnect)
+    bt disconnect "$address"
+    ;;
+  pair)
+    bt pair "$address" && bluetoothctl trust "$address" && bt connect "$address"
+    ;;
+  forget)
+    bt disconnect "$address" >/dev/null 2>&1
+    bt remove "$address"
+    ;;
+  *)
+    echo "Usage: shell-bluetooth on|off | connect|disconnect|pair|forget -- <address>" >&2
+    exit 1
+    ;;
+esac

@@ -5,6 +5,12 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import qs
+import qs.ui
+import qs.panels.network
+import qs.panels.bluetooth
+import qs.panels.audio
+import qs.panels.monitor
+import qs.panels.power
 
 PanelWindow {
     id: root
@@ -25,13 +31,74 @@ PanelWindow {
     WlrLayershell.namespace: "shell-bar"
     color: Theme.background
 
+    // The popup panels of this screen (ported from Omarchy, see panels/).
+    // Each hangs under its pill; displays has no pill and hangs under the clock.
+    function panelFor(name) {
+        if (name === "wifi") return networkPanel;
+        if (name === "bluetooth") return bluetoothPanel;
+        if (name === "audio") return audioPanel;
+        if (name === "displays") return monitorPanel;
+        if (name === "battery") return powerPanel;
+        return null;
+    }
+
+    Component.onCompleted: {
+        Popups.registerBar(root);
+        for (const panel of [networkPanel, bluetoothPanel, audioPanel, powerPanel, monitorPanel]) {
+            BarContext.registerPanel(panel);
+        }
+    }
+    Component.onDestruction: {
+        Popups.unregisterBar(root);
+        for (const panel of [networkPanel, bluetoothPanel, audioPanel, powerPanel, monitorPanel]) {
+            BarContext.unregisterPanel(panel);
+        }
+    }
+
+    NetworkPanel {
+        id: networkPanel
+        bar: BarContext
+        anchorItem: wifiPill
+        screenName: root.screen.name
+    }
+
+    BluetoothPanel {
+        id: bluetoothPanel
+        bar: BarContext
+        anchorItem: bluetoothPill
+        screenName: root.screen.name
+    }
+
+    AudioPanel {
+        id: audioPanel
+        bar: BarContext
+        anchorItem: volumePill
+        screenName: root.screen.name
+    }
+
+    PowerPanel {
+        id: powerPanel
+        bar: BarContext
+        anchorItem: batteryPill
+        screenName: root.screen.name
+    }
+
+    MonitorPanel {
+        id: monitorPanel
+        bar: BarContext
+        anchorItem: clock
+        screenName: root.screen.name
+    }
+
     Workspaces {
+        screen: root.screen
         anchors.left: parent.left
         anchors.leftMargin: Theme.spacing
         anchors.verticalCenter: parent.verticalCenter
     }
 
     Clock {
+        id: clock
         anchors.centerIn: parent
     }
 
@@ -41,9 +108,17 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 
-        Wifi {}
-        BluetoothPill {}
-        Volume {}
-        Battery {}
+        Wifi {
+            id: wifiPill
+        }
+        BluetoothPill {
+            id: bluetoothPill
+        }
+        Volume {
+            id: volumePill
+        }
+        Battery {
+            id: batteryPill
+        }
     }
 }
