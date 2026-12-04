@@ -32,7 +32,8 @@ PanelWindow {
     color: Theme.background
 
     // The popup panels of this screen (ported from Omarchy, see panels/).
-    // Each hangs under its pill; displays has no pill and hangs under the clock.
+    // Each hangs under its pill. The displays pill only exists with 2+ displays;
+    // without it (display key with one screen) that panel hangs under the clock.
     function panelFor(name) {
         if (name === "wifi") return networkPanel;
         if (name === "bluetooth") return bluetoothPanel;
@@ -86,7 +87,7 @@ PanelWindow {
     MonitorPanel {
         id: monitorPanel
         bar: BarContext
-        anchorItem: clock
+        anchorItem: displaysPill.visible ? displaysPill : clock
         screenName: root.screen.name
     }
 
@@ -108,6 +109,9 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 
+        Displays {
+            id: displaysPill
+        }
         Wifi {
             id: wifiPill
         }

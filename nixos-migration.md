@@ -128,7 +128,7 @@ rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copyin
   - Wi-Fi: pick a network, enter a password
   - Bluetooth: connect/disconnect known devices, pair a new one
   - Audio: pick output **and input** device, mute mic, volume
-  - Displays: opens when a monitor or projector is plugged in, with mirror / extend / external only (+ resolution). Also on a key (XF86Display)
+  - Displays: a bar pill that appears while 2+ displays are connected (mirrored ones included); mirror / arrange / resolution / scale. Also on the display key (XF86Display). Later maybe: auto-open on plug-in, external only / laptop only
 - [ ] 5. OSD: volume / brightness
 - [ ] 6. Notifications (retires mako): toasts + dismiss first; history maybe later. No actions, no DND for now
 - [ ] 7. **Launcher, Raycast-like** (retires walker + the Omarchy menu). One input, results from providers:
