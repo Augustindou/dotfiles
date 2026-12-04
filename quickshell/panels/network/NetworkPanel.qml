@@ -32,16 +32,12 @@ Panel {
   // Live connection details from `ip` / /sys / iw.
   property var info: ({})  // { iface, type, ip, gateway, ssid }
 
-  // The subtitle under the panel title: "Connected · <ssid>", "Disconnected", ...
+  // The subtitle under the panel title: "Connected", "Disconnected", ...
   readonly property string statusText: {
     if (switchingNetwork) return Commons.I18n.t("network.connecting")
     if (hasCaptivePortal) return Commons.I18n.t("network.signInRequired")
-    if (kind === "wifi" || info.type === "wifi") {
-      var name = connectedWifiNetwork ? connectedWifiNetwork.name : (info.ssid || "")
-      var state = restricted ? "Limited access" : "Connected"
-      return name !== "" ? state + " · " + name : state
-    }
-    if (kind === "ethernet" || info.type === "ethernet") return restricted ? "Limited access" : "Connected"
+    if (kind === "wifi" || info.type === "wifi" || kind === "ethernet" || info.type === "ethernet")
+      return restricted ? "Limited access" : "Connected"
     if (wifiStationAvailable && !Networking.wifiEnabled) return "Off"
     return "Disconnected"
   }
