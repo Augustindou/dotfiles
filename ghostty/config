@@ -1,0 +1,61 @@
+# Ghostty, ported from Omarchy. Colors: Ristretto (theme/ristretto.toml).
+# Dynamic theme colors
+
+# Font
+font-family = "CaskaydiaMono Nerd Font"
+font-style = Regular
+font-size = 14
+
+# Window
+window-padding-x = 8
+window-padding-y = 8
+confirm-close-surface=false
+resize-overlay = never
+
+# Cursor stlying
+cursor-style = "block"
+cursor-style-blink = false
+shell-integration-features = no-cursor
+
+# Keyboard bindings
+keybind = f11=toggle_fullscreen
+keybind = shift+insert=paste_from_clipboard
+keybind = control+insert=copy_to_clipboard
+# Send Shift+Enter as CSI-u so TUIs can distinguish it from Enter.
+keybind = shift+enter=csi:13;2u
+# Legacy encoding sends Alt+Shift+Enter the same as Alt+Enter; send CSI-u so tmux can match M-S-Enter.
+keybind = alt+shift+enter=csi:13;4u
+keybind = super+control+shift+alt+arrow_down=resize_split:down,100
+keybind = super+control+shift+alt+arrow_up=resize_split:up,100
+keybind = super+control+shift+alt+arrow_left=resize_split:left,100
+keybind = super+control+shift+alt+arrow_right=resize_split:right,100
+
+# Slowdown mouse scrolling
+mouse-scroll-multiplier = 0.95
+
+# Fix general slowness on hyprland (https://github.com/ghostty-org/ghostty/discussions/3224)
+async-backend = epoll
+
+# --- Ristretto ---
+background = #2c2525
+foreground = #e6d9db
+cursor-color = #e6d9db
+selection-background = #403e41
+selection-foreground = #e6d9db
+
+palette = 0=#2c2525
+palette = 1=#fd6883
+palette = 2=#adda78
+palette = 3=#f9cc6c
+palette = 4=#f38d70
+palette = 5=#a8a9eb
+palette = 6=#85dacc
+palette = 7=#e6d9db
+palette = 8=#72696a
+palette = 9=#ff8297
+palette = 10=#c8e292
+palette = 11=#fcd675
+palette = 12=#f8a788
+palette = 13=#bebffd
+palette = 14=#9bf1e1
+palette = 15=#e6d9db

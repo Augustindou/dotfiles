@@ -117,9 +117,9 @@ shown, so moving them into the island later is a container swap and not a
 rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copying.
 
 - [ ] 0. Skeleton: `shell.qml`, hot reload, `Theme.qml` singleton from `theme/ristretto.json`
-- [ ] 1. Services: Hyprland workspaces, PipeWire, MPRIS (Spotify), battery, network, bluetooth, displays, time
+- [ ] 1. Services: Hyprland workspaces, PipeWire, battery, network, bluetooth, displays, time
 - [ ] 2. Bar (retires waybar)
-  - workspaces left, clock + media center, status right
+  - workspaces left, clock center, status right (no "what's playing")
   - clock in **one fixed format set in config** (not clickable, no format cycling)
   - status pills: Wi-Fi, Bluetooth, battery (laptop), volume
   - later: tray, notification indicator
@@ -186,7 +186,7 @@ From the quiz (2026-12-04). App → why / what I need from it.
 | Gaming | Factorio latest (Steam) | Solo |
 | Gaming | Factorio 2.0.69 (standalone tarball, non-Steam game in Steam) | Multiplayer with a friend on that version. Must run next to the Steam version, with separate saves |
 | Gaming | BFME All-in-One launcher (non-Steam game, Proton) | |
-| Gaming | Minecraft launcher (non-Steam game) | |
+| Gaming | Minecraft (non-Steam game) | Launcher TBD, see open questions |
 | Hardware | fprintd (laptop) | Fingerprint for lock screen / sudo |
 | Hardware | ddcutil | External monitor brightness (nice to have) |
 | Dev | per-project devshells | The Nix way, instead of mise |
@@ -211,3 +211,7 @@ From the quiz (2026-12-04). App → why / what I need from it.
 - Omarchy apps: Omacalc (calculator moves into the launcher), Signed (ask when needed),
   Monologue (see Later), Hype, Omacut, Flowtunes, owe
 - Omarchy keybinding viewer, calendar, reminders, background switcher, theme switcher
+
+### Open questions
+
+- Minecraft: the official launcher isn't in nixpkgs. Prism Launcher, or the official one through Proton in Steam?
