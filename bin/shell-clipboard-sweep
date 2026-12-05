@@ -1,0 +1,31 @@
+#!/bin/bash
+
+# Deletes images in the clipboard image folder that the history no longer
+# lists (left behind by a crash). Files younger than a minute are kept, and it
+# runs under the same lock as shell-clipboard-capture. Does nothing when the
+# history is missing or unreadable.
+# Based on Omarchy's shell/plugins/clipboard/sweep.sh (MIT,
+# github.com/omacom/omarchy), in bash + jq instead of python.
+#
+#   shell-clipboard-sweep <history.json> <image-dir>
+
+set -o pipefail
+umask 077
+
+history_path=${1:-}
+image_dir=${2:-}
+[[ -f $history_path && ! -L $history_path && -d $image_dir ]] || exit 0
+
+(
+  flock 9 || exit 0
+  keep=$(jq -r '.[] | select(type == "object" and (.type // .kind) == "image") | .path // empty' "$history_path" 2>/dev/null) || exit 0
+  declare -A kept=()
+  while IFS= read -r path; do
+    [[ -n $path ]] && kept[$path]=1
+  done <<<"$keep"
+
+  find "$image_dir" -maxdepth 1 -type f ! -name '.*' ! -name 'clipboard.*' -mmin +1 -print0 |
+    while IFS= read -r -d '' file; do
+      [[ -n ${kept[$file]-} ]] || rm -f -- "$file"
+    done
+) 9>"$image_dir/.lock"

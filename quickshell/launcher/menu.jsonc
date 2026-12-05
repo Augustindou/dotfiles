@@ -1,0 +1,36 @@
+{
+  // The launcher's menu (launcher/Launcher.qml). Ported from Omarchy's
+  // default/omarchy/omarchy-menu.jsonc (MIT, github.com/omacom/omarchy),
+  // keeping only our entries. Edit by hand; the launcher reloads it on save.
+  //
+  // IDs are object keys; dotted IDs make the tree (capture.screenshot sits
+  // under capture). An entry with "action" runs it, one without opens a
+  // submenu. "shell:<name>" opens one of this shell's own windows: wifi,
+  // bluetooth, audio, battery, displays, clipboard, emojis. Other actions run
+  // with sh -c. Optional: aliases (extra search words), description,
+  // confirm (true: Enter twice), important (wins ties in search).
+  // "apps" and "snippets" are filled by the launcher itself.
+
+  "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps"},
+  "capture": {"icon":"","label":"Capture","aliases":["screenshot"]},
+  "clipboard": {"icon":"󰅇","label":"Clipboard","aliases":["history","paste"],"action":"shell:clipboard"},
+  "emojis": {"icon":"","label":"Emoji & Icons","aliases":["emoji","icons","symbols","nerd"],"action":"shell:emojis"},
+  "snippets": {"icon":"󰅪","label":"Snippets","aliases":["snippet","expand"],"provider":"snippets"},
+  "settings": {"icon":"","label":"Settings","aliases":["setup"]},
+  "system": {"icon":"","label":"System","aliases":["power"]},
+
+  "capture.screenshot": {"icon":"","label":"Screenshot","description":"Drag a region, click a window, or click for the whole screen","action":"uwsm app -- omasnap"},
+  "capture.color": {"icon":"󰃉","label":"Color Picker","aliases":["hyprpicker","eyedropper"],"action":"hyprpicker -a"},
+
+  "settings.wifi": {"icon":"󰖩","label":"Wi-Fi","aliases":["network","wlan"],"action":"shell:wifi"},
+  "settings.bluetooth": {"icon":"󰂯","label":"Bluetooth","action":"shell:bluetooth"},
+  "settings.audio": {"icon":"󰕾","label":"Audio","aliases":["sound","volume","speaker","microphone"],"action":"shell:audio"},
+  "settings.displays": {"icon":"󰍹","label":"Displays","aliases":["monitor","screen","resolution","brightness"],"action":"shell:displays"},
+  "settings.battery": {"icon":"󰁹","label":"Battery","aliases":["power profile"],"action":"shell:battery"},
+
+  "system.lock": {"icon":"","label":"Lock","important":true,"action":"loginctl lock-session"},
+  "system.suspend": {"icon":"󰒲","label":"Suspend","aliases":["sleep"],"action":"systemctl suspend"},
+  "system.logout": {"icon":"󰍃","label":"Log Out","aliases":["logout"],"confirm":true,"action":"uwsm stop"},
+  "system.reboot": {"icon":"󰜉","label":"Reboot","aliases":["restart"],"confirm":true,"action":"systemctl reboot"},
+  "system.shutdown": {"icon":"󰐥","label":"Shut Down","aliases":["shutdown","poweroff"],"confirm":true,"action":"systemctl poweroff"},
+}

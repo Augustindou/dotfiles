@@ -1,0 +1,35 @@
+#!/bin/bash
+
+# Puts text from stdin (or a file with --file MIME PATH) on the clipboard and
+# pastes it into the focused window with Shift+Insert. --copy-only skips the
+# paste. Used by the launcher, the clipboard history and the emoji picker.
+# Based on Omarchy's omarchy-clipboard-paste-text / -paste-file /
+# omarchy-menu-emoji-insert (MIT, github.com/omacom/omarchy).
+# Needs wl-copy (wl-clipboard) and wtype.
+#
+#   shell-paste [--copy-only] < text
+#   shell-paste [--copy-only] --file <mime> <path>
+
+copy_only=false
+if [[ ${1:-} == "--copy-only" ]]; then
+  copy_only=true
+  shift
+fi
+
+if [[ ${1:-} == "--file" ]]; then
+  mime=${2:-}
+  path=${3:-}
+  [[ -n $mime && -r $path ]] || exit 1
+  wl-copy --type "$mime" <"$path"
+else
+  text=$(cat; printf x)
+  text=${text%x}
+  [[ -n $text ]] || exit 0
+  printf '%s' "$text" | wl-copy --type text/plain
+fi
+
+[[ $copy_only == "true" ]] && exit 0
+
+# Give the launcher's window time to close so the paste lands in the app.
+sleep 0.15
+wtype -M shift -k Insert -m shift 2>/dev/null || true

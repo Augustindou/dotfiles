@@ -1,0 +1,6 @@
+# Snippets for the launcher (Snippets, or type a name). One per line:
+#   name = expansion
+# \n in the expansion is a line break. Enter pastes it into the focused window.
+shrug = ¯\_(ツ)_/¯
+regards = Best regards,\nAugustin
+tableflip = (╯°□°)╯︵ ┻━┻

@@ -20,6 +20,10 @@
 //                  BarContext.qml standing in for Omarchy's bar object
 //   commons/       Omarchy's Style, Color, I18n, ... trimmed (strings.json:
 //                  the English strings the panels use)
+//   launcher/      the launcher, clipboard history and emoji picker, ported
+//                  from Omarchy's menu, clipboard and emojis plugins
+//   osd/           volume / brightness popup, notifications/ (replaces
+//                  mako), lock/ (replaces hyprlock): ported from Omarchy
 // Helper scripts the panels run live in ../bin/ (shell-wifi, shell-monitor, ...).
 
 // Lets the per-screen delegates below read `root`.
@@ -31,6 +35,10 @@ import Quickshell.Io
 import qs.bar
 import qs.ui
 import qs.panels.wifiqr
+import qs.launcher
+import qs.osd
+import qs.notifications
+import qs.lock
 
 ShellRoot {
     id: root
@@ -59,10 +67,61 @@ ShellRoot {
         Component.onCompleted: BarContext.registerOverlay("wifiqr", qrOverlay)
     }
 
+    // The launcher, clipboard history and emoji picker (launcher/). One of
+    // each; they show on the focused screen.
+    Launcher {
+        id: launcherWindow
+
+        onShellAction: name => root.openShellWindow(name)
+    }
+
+    Clipboard {
+        id: clipboardWindow
+    }
+
+    Emojis {
+        id: emojiWindow
+    }
+
+    // Volume / brightness popup: reacts to the changes by itself.
+    Osd {}
+
+    // The notification daemon and its toasts.
+    Service {
+        id: notifications
+    }
+
+    // The lock screen. Only through lock() below.
+    Lock {
+        id: lockScreen
+    }
+
+    // "shell:<name>" actions from the launcher's menu.
+    function openShellWindow(name) {
+        if (name === "clipboard") {
+            clipboardWindow.open("{}");
+        } else if (name === "emojis") {
+            emojiWindow.open("{}");
+        } else {
+            Popups.toggle(name);
+        }
+    }
+
+    // Only one of the launcher, clipboard and emoji picker at a time.
+    function closePickers() {
+        launcherWindow.close();
+        clipboardWindow.close();
+        emojiWindow.close();
+    }
+
     // From a terminal or a Hyprland binding:
     //   qs ipc call shell wifi        (also bluetooth, audio, battery, displays: toggle)
     //   qs ipc call shell wifiqr
+    //   qs ipc call shell launcher    (also clipboard, emojis: toggle)
     //   qs ipc call shell close
+    //   qs ipc call shell dismissNotification   (also dismissAllNotifications,
+    //                                            notificationHistory, toggleDnd)
+    //   qs ipc call shell lock
     //   qs ipc call shell toggleBar
     //   qs ipc call shell reload
     IpcHandler {
@@ -95,9 +154,64 @@ ShellRoot {
             qrOverlay.open("{}");
         }
 
+        function launcher(): void {
+            const wasOpen = launcherWindow.opened;
+            root.closePickers();
+            if (!wasOpen) {
+                Popups.close();
+                launcherWindow.open("root");
+            }
+        }
+
+        function clipboard(): void {
+            const wasOpen = clipboardWindow.opened;
+            root.closePickers();
+            if (!wasOpen) {
+                Popups.close();
+                clipboardWindow.open("{}");
+            }
+        }
+
+        function emojis(): void {
+            const wasOpen = emojiWindow.opened;
+            root.closePickers();
+            if (!wasOpen) {
+                Popups.close();
+                emojiWindow.open("{}");
+            }
+        }
+
         function close(): void {
             Popups.close();
             qrOverlay.close();
+            root.closePickers();
+        }
+
+        // The newest toast.
+        function dismissNotification(): void {
+            notifications.dismissNewest();
+        }
+
+        function dismissAllNotifications(): void {
+            notifications.clearAll();
+        }
+
+        // The last few closed notifications, shown again.
+        function notificationHistory(): void {
+            notifications.replayHistory();
+        }
+
+        // Do Not Disturb: toasts go straight to history (critical ones still
+        // show). Returns "on" or "off".
+        function toggleDnd(): string {
+            notifications.doNotDisturb = !notifications.doNotDisturb;
+            return notifications.doNotDisturb ? "on" : "off";
+        }
+
+        // hypridle's lock_cmd and SUPER+CTRL+L. Returns "ok", "locked"
+        // (already) or "missing-pam" (no /etc/pam.d/quickshell: refuses).
+        function lock(): string {
+            return lockScreen.lock();
         }
 
         function toggleBar(): void {

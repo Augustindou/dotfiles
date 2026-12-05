@@ -116,22 +116,22 @@ launcher, popups, OSD and notification toasts. Write the popups' content
 shown, so moving them into the island later is a container swap and not a
 rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copying.
 
-- [ ] 0. Skeleton: `shell.qml`, hot reload, `Theme.qml` singleton from `theme/ristretto.json`
-- [ ] 1. Services: Hyprland workspaces, PipeWire, battery, network, bluetooth, displays, time
-- [ ] 2. Bar (retires waybar)
+- [x] 0. Skeleton: `shell.qml`, hot reload, `Theme.qml` singleton from `theme/ristretto.json`
+- [x] 1. Services: Hyprland workspaces, PipeWire, battery, network, bluetooth, displays, time
+- [x] 2. Bar (retires waybar)
   - workspaces left, clock center, status right (no "what's playing")
   - clock in **one fixed format set in config** (not clickable, no format cycling)
   - status pills: Wi-Fi, Bluetooth, battery (laptop), volume
   - later: tray, notification indicator
-- [ ] 3. Popup frame: anchored under the bar, keyboard focus, Esc to close
-- [ ] 4. Popups, the only mouse UI (no separate control center). Open from a pill click or a key; fully keyboard-driven. **Ported from Omarchy's panels** (network, bluetooth, audio, monitor; MIT), with their `omarchy-*` scripts replaced by direct commands, then tweaked:
+- [x] 3. Popup frame: anchored under the bar, keyboard focus, Esc to close
+- [x] 4. Popups, the only mouse UI (no separate control center). Open from a pill click or a key; fully keyboard-driven. **Ported from Omarchy's panels** (network, bluetooth, audio, monitor; MIT), with their `omarchy-*` scripts replaced by direct commands, then tweaked:
   - Wi-Fi: pick a network, enter a password
   - Bluetooth: connect/disconnect known devices, pair a new one
   - Audio: pick output **and input** device, mute mic, volume
   - Displays: a bar pill that appears while 2+ displays are connected (mirrored ones included); mirror / arrange / resolution / scale. Also on the display key (XF86Display). Later maybe: auto-open on plug-in, external only / laptop only
-- [ ] 5. OSD: volume / brightness
-- [ ] 6. Notifications (retires mako): toasts + dismiss first; history maybe later. No actions, no DND for now
-- [ ] 7. **Launcher, Raycast-like** (retires walker + the Omarchy menu). One input, results from providers:
+- [x] 5. OSD: volume / brightness
+- [x] 6. Notifications (retires mako): toasts + dismiss first; history maybe later. No actions, no DND for now
+- [x] 7. **Launcher, Raycast-like** (retires walker + the Omarchy menu). One input, results from providers:
   - [ ] apps
   - [ ] system commands: lock, suspend, reboot, shutdown, logout
   - [ ] calculator (inline result, Enter copies)
@@ -141,7 +141,7 @@ rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copyin
   - [ ] snippets: text expansions from a file in the repo (new, didn't have this on Linux)
   - [ ] Wi-Fi / Bluetooth / audio / display commands that open the same popups as the pills
   - [ ] later: actions (Zen little window, Spotify controls, screen recording, …)
-- [ ] 8. Lock screen (PAM; fingerprint on the laptop only) (retires hyprlock)
+- [x] 8. Lock screen (PAM; fingerprint on the laptop only) (retires hyprlock)
 - [ ] 9. **Dynamic island**: a pill in the bar's center with states and morph animation (springs). Status pills move into it (hidden until opened), then popups, OSD, toasts and the launcher move from their own windows into it, one at a time
 
 Not building: keybindings viewer, calendar, world clock, reminders, weather,

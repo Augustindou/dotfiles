@@ -1,8 +1,5 @@
 # Home config for the NixOS machines: desktop session, apps, theming.
 { pkgs, inputs, link, ... }:
-let
-  theme = builtins.fromTOML (builtins.readFile ../../theme/ristretto.toml);
-in
 {
   imports = [ ./common.nix ];
 
@@ -33,23 +30,6 @@ in
     libreoffice
     papers
   ];
-
-  # Stopgap notifications until the Quickshell ones (plan step 4.6).
-  services.mako = {
-    enable = true;
-    settings = {
-      font = "JetBrainsMono Nerd Font 11";
-      background-color = theme.background;
-      text-color = theme.foreground;
-      border-color = theme.accent;
-      border-size = 2;
-      border-radius = 8;
-      padding = "12";
-      margin = "8";
-      width = 380;
-      default-timeout = 5000;
-    };
-  };
 
   gtk = {
     enable = true;

@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""Writes the Nerd Font icon list for the emoji picker.
+
+Reads the glyph names a Nerd Font carries (post table, e.g. "md-home") and
+prints them as the picker's JSON: [{"e": glyph, "k": "home md nf-md-home"}].
+
+  shell-nerd-icons /path/to/JetBrainsMonoNerdFont-Regular.ttf > quickshell/launcher/icons.json
+
+Python standard library only.
+"""
+import json
+import struct
+import sys
+
+
+def tables(data):
+    count = struct.unpack(">H", data[4:6])[0]
+    out = {}
+    for i in range(count):
+        tag, _, offset, length = struct.unpack(">4sIII", data[12 + 16 * i:28 + 16 * i])
+        out[tag.decode()] = (offset, length)
+    return out
+
+
+def glyph_names(data, table):
+    offset, length = table
+    if struct.unpack(">I", data[offset:offset + 4])[0] != 0x20000:
+        sys.exit("post table has no glyph names (format 2 needed)")
+    count = struct.unpack(">H", data[offset + 32:offset + 34])[0]
+    index = struct.unpack(">%dH" % count, data[offset + 34:offset + 34 + 2 * count])
+    pos = offset + 34 + 2 * count
+    extra = []
+    while pos < offset + length:
+        size = data[pos]
+        extra.append(data[pos + 1:pos + 1 + size].decode("latin1"))
+        pos += 1 + size
+    return [None if i < 258 else extra[i - 258] for i in index]
+
+
+def code_points(data, table):
+    offset, _ = table
+    count = struct.unpack(">H", data[offset + 2:offset + 4])[0]
+    cmap = {}
+    for i in range(count):
+        _, _, sub = struct.unpack(">HHI", data[offset + 4 + 8 * i:offset + 12 + 8 * i])
+        start = offset + sub
+        if struct.unpack(">H", data[start:start + 2])[0] != 12:
+            continue
+        groups = struct.unpack(">I", data[start + 12:start + 16])[0]
+        for g in range(groups):
+            first, last, glyph = struct.unpack(">III", data[start + 16 + 12 * g:start + 28 + 12 * g])
+            for cp in range(first, last + 1):
+                cmap.setdefault(cp, glyph + cp - first)
+    return cmap
+
+
+def main():
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    data = open(sys.argv[1], "rb").read()
+    t = tables(data)
+    names = glyph_names(data, t["post"])
+    seen = set()
+    icons = []
+    for cp, glyph in sorted(code_points(data, t["cmap"]).items()):
+        # Nerd Font icons live in the private use areas.
+        if not (0xE000 <= cp <= 0xF8FF or cp >= 0xF0000):
+            continue
+        name = names[glyph] if glyph < len(names) else None
+        if not name or name in seen or "-" not in name:
+            continue
+        seen.add(name)
+        prefix, _, rest = name.partition("-")
+        words = rest.replace("_", " ").replace("-", " ")
+        icons.append({"e": chr(cp), "k": "%s %s nf-%s" % (words, prefix, name)})
+    json.dump(icons, sys.stdout, ensure_ascii=False, separators=(",", ":"))
+    sys.stdout.write("\n")
+
+
+main()

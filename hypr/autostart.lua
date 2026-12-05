@@ -3,11 +3,8 @@ local apps = require("hypr.apps")
 hl.on("hyprland.start", function()
 	-- Session services.
 	hl.exec_cmd(apps.launch("qs")) -- Quickshell: bar + wallpaper
-	hl.exec_cmd(apps.launch("mako"))
 	hl.exec_cmd(apps.launch("hypridle"))
 	hl.exec_cmd(apps.launch("hyprsunset"))
-	hl.exec_cmd(apps.launch("wl-paste --type text --watch cliphist store"))
-	hl.exec_cmd(apps.launch("wl-paste --type image --watch cliphist store"))
 	-- On NixOS the agent lives in libexec, not PATH; its package ships a user unit.
 	hl.exec_cmd("systemctl --user start hyprpolkitagent")
 	hl.exec_cmd(apps.launch("1password --silent"))

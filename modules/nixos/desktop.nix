@@ -18,10 +18,12 @@ in
   };
   xdg.portal.extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
 
-  # Sets up PAM for the lock screen.
+  # Lock screen: the Quickshell one (quickshell/lock/). Password only here; the
+  # fingerprint runs as a separate, parallel PAM flow (hosts/laptop), so a typed
+  # password never waits behind the reader.
+  security.pam.services.quickshell.fprintAuth = false;
+  # Fallback locker if the shell isn't running (see hypr/hypridle.conf).
   programs.hyprlock.enable = true;
-  # PAM service for the future Quickshell lock screen (step 4.8).
-  security.pam.services.quickshell = { };
 
   security.polkit.enable = true;
   services.gnome.gnome-keyring.enable = true;
@@ -53,11 +55,9 @@ in
     pulseaudio # pactl
     util-linux # rfkill
     wl-clipboard
-    cliphist
-
-    # Stopgaps, replaced one by one by Quickshell pieces (plan step 4)
-    walker
-    mako
+    # Launcher: calculator, pasting into windows
+    libqalculate
+    wtype
 
     # Media keys
     brightnessctl

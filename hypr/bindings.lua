@@ -27,11 +27,11 @@ bind("CTRL + SHIFT + SPACE", app(apps.passwords))
 bind("ALT + SHIFT + SPACE", app(apps.passwords))
 
 -- Launcher, clipboard history, emojis
-bind("SUPER + SPACE", app(apps.launcher))
-bind("ALT + SPACE", app(apps.launcher))
-bind("SUPER + SHIFT + O", app(apps.clipboard))
-bind("ALT + SHIFT + O", app(apps.clipboard))
-bind("CTRL + ALT + SPACE", app(apps.emojis))
+bind("SUPER + SPACE", run(apps.launcher))
+bind("ALT + SPACE", run(apps.launcher))
+bind("SUPER + SHIFT + O", run(apps.clipboard))
+bind("ALT + SHIFT + O", run(apps.clipboard))
+bind("CTRL + ALT + SPACE", run(apps.emojis))
 
 -- Windows
 bind("SUPER + Q", dsp.window.close())
@@ -151,8 +151,8 @@ bind("SUPER + X", clipboard("X", false))
 
 -- Lock, notifications
 bind("SUPER + CTRL + L", run(apps.lock))
-bind("SUPER + comma", run("makoctl dismiss"))
-bind("SUPER + SHIFT + comma", run("makoctl dismiss --all"))
+bind("SUPER + comma", run("qs ipc call shell dismissNotification"))
+bind("SUPER + SHIFT + comma", run("qs ipc call shell dismissAllNotifications"))
 
 -- Screenshots, color picker
 bind("PRINT", app(apps.screenshot))

@@ -10,6 +10,11 @@
 
   # Fingerprint for the lock screen and sudo.
   services.fprintd.enable = true;
+  # The lock screen's fingerprint flow, next to its password one.
+  security.pam.services.quickshell-fingerprint = {
+    fprintAuth = true;
+    unixAuth = false;
+  };
 
   # Set to the release of the installer you used; never change it afterwards.
   system.stateVersion = "26.11";

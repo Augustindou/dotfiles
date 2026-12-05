@@ -19,17 +19,16 @@ M.files = "folio"
 M.screenshot = "omasnap"
 M.color_picker = "hyprpicker -a"
 M.passwords = "1password --quick-access"
-M.lock = "loginctl lock-session" -- hypridle runs the locker
+M.lock = "qs ipc call shell lock" -- the Quickshell lock (quickshell/lock/)
 
--- Stopgaps until the Quickshell launcher exists.
-M.launcher = "walker"
-M.clipboard = "walker -m clipboard"
-M.emojis = "walker -m symbols"
-
--- The Quickshell panels (quickshell/panels/), toggled on the focused screen.
+-- The Quickshell launcher and pickers (quickshell/launcher/) and panels
+-- (quickshell/panels/), toggled on the focused screen.
 local function shell(fn)
 	return "qs ipc call shell " .. fn
 end
+M.launcher = shell("launcher")
+M.clipboard = shell("clipboard")
+M.emojis = shell("emojis")
 M.wifi = shell("wifi")
 M.bluetooth = shell("bluetooth")
 M.audio = shell("audio")
