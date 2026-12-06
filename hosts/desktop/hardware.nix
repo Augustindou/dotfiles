@@ -1,8 +1,6 @@
 # PLACEHOLDER. Replace with the output of `nixos-generate-config --show-hardware-config`
-# on the desktop. Then add the GPU bits, e.g. for AMD:
-#   hardware.graphics.enable = true;   (already on via Hyprland)
-#   hardware.cpu.amd.updateMicrocode = true;
-# or for NVIDIA see https://wiki.nixos.org/wiki/NVIDIA (and hypr/hosts/desktop.lua envs).
+# on the desktop (the installer's /mnt/etc/nixos/hardware-configuration.nix).
+# GPU settings live in default.nix, so they survive that replacement.
 { ... }:
 {
   fileSystems."/" = {
