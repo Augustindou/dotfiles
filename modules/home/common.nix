@@ -17,6 +17,7 @@ in
 
   home.packages = with pkgs; [
     # CLI
+    neovim
     bat
     eza
     fd
@@ -56,11 +57,12 @@ in
     opencode
   ];
 
-  programs.neovim = {
-    enable = true;
-    defaultEditor = true;
-    viAlias = true;
-    vimAlias = true;
+  # Neovim as a plain package: programs.neovim writes its own nvim/init.lua,
+  # which clashes with the nvim folder linked from the repo below.
+  home.sessionVariables.EDITOR = "nvim";
+  home.shellAliases = {
+    vi = "nvim";
+    vim = "nvim";
   };
 
   programs.bash = {

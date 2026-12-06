@@ -25,7 +25,9 @@
     slack
     thunderbird
     spotify
-    stremio-linux-shell
+    # Its post-build check runs `stremio --version`, which panics without a
+    # writable home in the build sandbox. The app itself is fine.
+    (stremio-linux-shell.overrideAttrs { doInstallCheck = false; })
     mpv
     libreoffice
     papers
