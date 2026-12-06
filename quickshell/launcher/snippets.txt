@@ -1,6 +1,4 @@
-# Snippets for the launcher (Snippets, or type a name). One per line:
-#   name = expansion
-# \n in the expansion is a line break. Enter pastes it into the focused window.
-shrug = ¯\_(ツ)_/¯
-regards = Best regards,\nAugustin
-tableflip = (╯°□°)╯︵ ┻━┻
+# Launcher snippets. Add one per line as `name = text`, save, done: the
+# launcher reloads this file by itself. `\n` in the text is a line break.
+# Use: type the name in the launcher (or open Snippets), Enter pastes it.
+# Open this file from the launcher with "Edit Snippets".
