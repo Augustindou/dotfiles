@@ -163,6 +163,16 @@ ShellRoot {
             }
         }
 
+        // The launcher opened on one of its submenus, e.g. `menu system`.
+        function menu(name: string): void {
+            const wasOpen = launcherWindow.opened;
+            root.closePickers();
+            if (!wasOpen) {
+                Popups.close();
+                launcherWindow.open(name);
+            }
+        }
+
         function clipboard(): void {
             const wasOpen = clipboardWindow.opened;
             root.closePickers();

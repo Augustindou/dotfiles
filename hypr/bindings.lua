@@ -34,6 +34,7 @@ bind("ALT + SPACE", run(apps.launcher))
 bind("SUPER + SHIFT + O", run(apps.clipboard))
 bind("ALT + SHIFT + O", run(apps.clipboard))
 bind("CTRL + ALT + SPACE", run(apps.emojis))
+bind("SUPER + ESCAPE", run(apps.system_menu))
 
 -- Windows
 bind("SUPER + Q", dsp.window.close())

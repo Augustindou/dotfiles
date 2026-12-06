@@ -25,6 +25,7 @@ local function shell(fn)
 	return "qs ipc call shell " .. fn
 end
 M.launcher = shell("launcher")
+M.system_menu = shell("menu system")
 M.clipboard = shell("clipboard")
 M.emojis = shell("emojis")
 M.displays = shell("displays")
