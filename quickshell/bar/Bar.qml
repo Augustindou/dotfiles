@@ -87,7 +87,7 @@ PanelWindow {
     MonitorPanel {
         id: monitorPanel
         bar: BarContext
-        anchorItem: displaysPill.visible ? displaysPill : clock
+        anchorItem: displaysPill
         screenName: root.screen.name
     }
 
