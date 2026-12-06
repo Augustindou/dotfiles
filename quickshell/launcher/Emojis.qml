@@ -320,6 +320,8 @@ Item {
               Text {
                 textFormat: Text.PlainText
                 text: parent.modelData.e
+                // Colour emojis ignore this; icon glyphs would be black without it.
+                color: parent.hasCursor ? root.selectedText : root.foreground
                 font.family: root.fontFamily
                 font.pixelSize: Style.font.display
                 anchors.centerIn: parent
