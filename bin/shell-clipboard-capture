@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Ported from Omarchy (MIT), github.com/omacom/omarchy,
 # shell/plugins/clipboard/capture.sh. Text is encoded with jq instead of

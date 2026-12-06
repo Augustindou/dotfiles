@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Deletes images in the clipboard image folder that the history no longer
 # lists (left behind by a crash). Files younger than a minute are kept, and it

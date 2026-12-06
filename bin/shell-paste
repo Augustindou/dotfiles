@@ -1,4 +1,4 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
 # Puts text from stdin (or a file with --file MIME PATH) on the clipboard and
 # pastes it into the focused window with Shift+Insert. --copy-only skips the
