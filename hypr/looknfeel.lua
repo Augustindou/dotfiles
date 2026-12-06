@@ -21,20 +21,6 @@ hl.config({
 		blur = { enabled = false },
 	},
 
-	group = {
-		col = { border_active = active, border_inactive = inactive },
-		groupbar = {
-			font_size = 12,
-			font_family = "monospace",
-			height = 22,
-			text_color = "rgb(" .. c.foreground .. ")",
-			text_color_inactive = "rgb(" .. c.muted .. ")",
-			col = {
-				active = "rgb(" .. c.selection .. ")",
-				inactive = "rgb(" .. c.background .. ")",
-			},
-		},
-	},
 
 	dwindle = { preserve_split = true, force_split = 2 },
 

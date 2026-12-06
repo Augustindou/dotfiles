@@ -103,21 +103,12 @@ local function place()
 	end
 end
 
--- Bind actions for the monitor in `direction` ("l", "r", "u", "d").
+-- Bind action: move the workspace to the monitor in `direction` ("l", "r", "u", "d").
 function M.move_to_monitor(direction)
 	return function()
 		local target = hl.get_monitor(direction)
 		if target then
 			hl.dispatch(hl.dsp.workspace.move({ monitor = target.name }))
-		end
-	end
-end
-
-function M.move_window_to_monitor(direction)
-	return function()
-		local target = hl.get_monitor(direction)
-		if target then
-			hl.dispatch(hl.dsp.window.move({ monitor = target.name }))
 		end
 	end
 end
