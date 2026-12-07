@@ -3,6 +3,19 @@
 -- Omarchy's bootstrap keeps path setup out of this user config.
 dofile((os.getenv("OMARCHY_PATH") or "/usr/share/omarchy") .. "/default/hypr/bootstrap.lua")
 
+-- Trial of the dotfiles' own shell in place of Omarchy's, while
+-- ~/.config/dotfiles/hypr-trial exists (hypr/shell-trial.lua). Delete the file
+-- and log out to go back. The preload is cleared each load: it outlives reloads.
+local trial_file = io.open((os.getenv("HOME") or "") .. "/.config/dotfiles/hypr-trial", "r")
+local shell_trial = trial_file and require("hypr.shell-trial")
+if trial_file then
+	trial_file:close()
+end
+package.preload["default.hypr.autostart"] = nil
+if shell_trial then
+	shell_trial.before_defaults()
+end
+
 -- Disable all Omarchy default bindings. Add your own in hypr/bindings.lua.
 -- omarchy_default_bindings = false
 --
@@ -51,3 +64,7 @@ require("default.hypr.toggles")
 -- Add any other personal Hyprland configuration below.
 -- o.window("qemu", { workspace = "5" })
 require("hypr.scratchpad")
+
+if shell_trial then
+	shell_trial.after()
+end
