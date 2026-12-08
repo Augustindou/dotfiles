@@ -12,14 +12,14 @@
   // "apps" and "snippets" are filled by the launcher itself.
 
   "apps": {"icon":"󰀻","label":"Apps","aliases":["app","applications"],"provider":"apps"},
-  "capture": {"icon":"","label":"Capture","aliases":["screenshot"]},
+  "capture": {"icon":"󰄀","label":"Capture","aliases":["screenshot"]},
   "clipboard": {"icon":"󰅇","label":"Clipboard","aliases":["history","paste"],"action":"shell:clipboard"},
-  "emojis": {"icon":"","label":"Emoji & Icons","aliases":["emoji","icons","symbols","nerd"],"action":"shell:emojis"},
+  "emojis": {"icon":"󰇵","label":"Emoji & Icons","aliases":["emoji","icons","symbols","nerd"],"action":"shell:emojis"},
   "snippets": {"icon":"󰅪","label":"Snippets","aliases":["snippet","expand"],"provider":"snippets"},
-  "settings": {"icon":"","label":"Settings","aliases":["setup"]},
-  "system": {"icon":"","label":"System","aliases":["power"]},
+  "settings": {"icon":"󰒓","label":"Settings","aliases":["setup"]},
+  "system": {"icon":"󰌢","label":"System","aliases":["power"]},
 
-  "capture.screenshot": {"icon":"","label":"Screenshot","description":"Drag a region, click a window, or click for the whole screen","action":"uwsm app -- omasnap"},
+  "capture.screenshot": {"icon":"󰹑","label":"Screenshot","description":"Drag a region, click a window, or click for the whole screen","action":"uwsm app -- omasnap"},
   "capture.color": {"icon":"󰃉","label":"Color Picker","aliases":["hyprpicker","eyedropper"],"action":"hyprpicker -a"},
 
   "settings.wifi": {"icon":"󰖩","label":"Wi-Fi","aliases":["network","wlan"],"action":"shell:wifi"},
@@ -29,7 +29,7 @@
   "settings.battery": {"icon":"󰁹","label":"Battery","aliases":["power profile"],"action":"shell:battery"},
   "settings.snippets": {"icon":"󰅪","label":"Edit Snippets","aliases":["add snippet","new snippet"],"action":"mkdir -p ~/.local/share/shell && uwsm app -- ghostty --class=TUI.float -e nvim ~/.local/share/shell/snippets.txt"},
 
-  "system.lock": {"icon":"","label":"Lock","important":true,"action":"loginctl lock-session"},
+  "system.lock": {"icon":"󰌾","label":"Lock","important":true,"action":"loginctl lock-session"},
   "system.suspend": {"icon":"󰒲","label":"Suspend","aliases":["sleep"],"action":"systemctl suspend"},
   "system.logout": {"icon":"󰍃","label":"Log Out","aliases":["logout"],"confirm":true,"action":"uwsm stop"},
   "system.reboot": {"icon":"󰜉","label":"Reboot","aliases":["restart"],"confirm":true,"action":"systemctl reboot"},
