@@ -1,3 +1,6 @@
+//@ pragma UseQApplication
+// (QApplication mode: tray icons open their right-click menus as Qt menus.)
+
 // Root of the shell. Run with `qs` (it reads ~/.config/quickshell) or
 // `qs -p path/to/dotfiles/quickshell`. Saving any file hot-reloads the shell.
 //

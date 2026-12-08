@@ -1,5 +1,5 @@
 // The top bar of one screen.
-// Left: workspaces. Center: clock. Right: status pills.
+// Left: workspaces. Center: clock. Right: tray icons, then status pills.
 
 import QtQuick
 import Quickshell
@@ -109,17 +109,20 @@ PanelWindow {
         anchors.verticalCenter: parent.verticalCenter
         spacing: 2
 
-        Displays {
-            id: displaysPill
+        Tray {
+            anchors.verticalCenter: parent.verticalCenter
         }
-        Wifi {
-            id: wifiPill
+        Volume {
+            id: volumePill
         }
         BluetoothPill {
             id: bluetoothPill
         }
-        Volume {
-            id: volumePill
+        Wifi {
+            id: wifiPill
+        }
+        Displays {
+            id: displaysPill
         }
         Battery {
             id: batteryPill
