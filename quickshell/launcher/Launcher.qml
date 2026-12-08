@@ -478,9 +478,24 @@ Item {
 
   function appIconSource(icon) {
     var name = String(icon || "")
-    if (!name) return Quickshell.iconPath("application-x-executable", true)
+    if (!name) return ""
     if (name.charAt(0) === "/") return "file://" + name
-    return Quickshell.iconPath(name, "application-x-executable")
+    if (root.iconIndex[name]) return "file://" + root.iconIndex[name]
+    return Quickshell.iconPath(name, true)
+  }
+
+  // App icon name -> file, from hicolor and pixmaps in every XDG data dir.
+  // Qt's themed lookup misses most app icons inside this shell (it comes back
+  // empty for signal-desktop, which is right there in hicolor), so files win.
+  // Rebuilt when the app list changes, for newly installed apps.
+  property var iconIndex: ({})
+
+  Process {
+    id: iconIndexProc
+    command: ["sh", "-c", "for d in \"${XDG_DATA_HOME:-$HOME/.local/share}\" $(printf %s \"${XDG_DATA_DIRS:-/usr/local/share:/usr/share}\" | tr : ' '); do find -L \"$d/icons/hicolor\" \"$d/pixmaps\" -type f \\( -name '*.png' -o -name '*.svg' \\) 2>/dev/null; done"]
+    stdout: StdioCollector {
+      onStreamFinished: root.iconIndex = Model.indexIcons(text)
+    }
   }
 
   PointerMoveGate {
@@ -490,7 +505,10 @@ Item {
 
   Connections {
     target: DesktopEntries.applications
-    function onValuesChanged() { rebuildDebounce.restart() }
+    function onValuesChanged() {
+      rebuildDebounce.restart()
+      iconIndexProc.running = true
+    }
   }
 
   Timer {
@@ -501,6 +519,7 @@ Item {
 
   Component.onCompleted: {
     stateDirProc.running = true
+    iconIndexProc.running = true
     root.rebuildItems()
   }
 

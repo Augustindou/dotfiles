@@ -302,6 +302,26 @@ function calcResult(query, output) {
 
 // ---- Snippets -------------------------------------------------------------
 
+// Icon files, one path per line, to { name: best path }. Best: scalable SVG,
+// then the largest PNG size directory (hicolor/256x256/...), then pixmaps.
+function indexIcons(raw) {
+  var best = {}
+  var rank = {}
+  var lines = String(raw || "").split("\n")
+  for (var i = 0; i < lines.length; i++) {
+    var path = lines[i]
+    var match = path.match(/\/([^\/]+)\.(png|svg)$/)
+    if (!match) continue
+    var size = path.match(/\/(\d+)x\d+(@\d+x)?\//)
+    var score = match[2] === "svg" ? 100000 : (size ? parseInt(size[1], 10) : 1)
+    if (!(match[1] in rank) || score > rank[match[1]]) {
+      rank[match[1]] = score
+      best[match[1]] = path
+    }
+  }
+  return best
+}
+
 // One snippet per line: `name = expansion`. `\n` in the expansion is a line
 // break, `#` starts a comment line, blank lines are skipped.
 function parseSnippets(raw) {
