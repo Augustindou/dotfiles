@@ -1,7 +1,7 @@
 // Ported from Omarchy (MIT), github.com/omacom/omarchy, shell/plugins/menu/Menu.qml
 // The launcher: one search line over one list, keyboard first. Rows come from
 // launcher/menu.jsonc (capture, settings, system, ...), the installed apps
-// (DesktopEntries) and launcher/snippets.txt; a calculator row (qalc) sits on
+// (DesktopEntries) and ~/.local/share/shell/snippets.txt; a calculator row (qalc) sits on
 // top while the query looks like math.
 //
 // Kept from Omarchy: the menu tree and its search ranking, the card, the
@@ -46,7 +46,8 @@ Item {
 
   property string fontFamily: Style.font.menuFamily
   readonly property string menuPath: Quickshell.shellPath("launcher/menu.jsonc")
-  readonly property string snippetsPath: Quickshell.shellPath("launcher/snippets.txt")
+  // Outside the repo: snippets hold personal details and the repo is public.
+  readonly property string snippetsPath: (Quickshell.env("XDG_DATA_HOME") || (Quickshell.env("HOME") + "/.local/share")) + "/shell/snippets.txt"
   readonly property string stateDir: (Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")) + "/shell"
   readonly property string usagePath: stateDir + "/launcher.json"
   readonly property string pasteScript: Quickshell.shellPath("../bin/shell-paste")

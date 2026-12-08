@@ -138,7 +138,7 @@ rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copyin
   - [ ] capture: screenshot via Omasnap
   - [ ] clipboard history (also its own direct shortcut opening the launcher in that mode)
   - [ ] emojis + icons (Nerd Font glyphs), own direct shortcut too
-  - [ ] snippets: text expansions from a file in the repo (new, didn't have this on Linux)
+  - [ ] snippets: text expansions from ~/.local/share/shell/snippets.txt (outside the public repo) (new, didn't have this on Linux)
   - [ ] Wi-Fi / Bluetooth / audio / display commands that open the same popups as the pills
   - [ ] later: actions (Zen little window, Spotify controls, screen recording, …)
 - [x] 8. Lock screen (PAM; fingerprint on the laptop only) (retires hyprlock)

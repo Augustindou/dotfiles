@@ -27,7 +27,7 @@
   "settings.audio": {"icon":"󰕾","label":"Audio","aliases":["sound","volume","speaker","microphone"],"action":"shell:audio"},
   "settings.displays": {"icon":"󰍹","label":"Displays","aliases":["monitor","screen","resolution","brightness"],"action":"shell:displays"},
   "settings.battery": {"icon":"󰁹","label":"Battery","aliases":["power profile"],"action":"shell:battery"},
-  "settings.snippets": {"icon":"󰅪","label":"Edit Snippets","aliases":["add snippet","new snippet"],"action":"uwsm app -- ghostty --class=TUI.float -e nvim ~/.config/dotfiles/quickshell/launcher/snippets.txt"},
+  "settings.snippets": {"icon":"󰅪","label":"Edit Snippets","aliases":["add snippet","new snippet"],"action":"mkdir -p ~/.local/share/shell && uwsm app -- ghostty --class=TUI.float -e nvim ~/.local/share/shell/snippets.txt"},
 
   "system.lock": {"icon":"","label":"Lock","important":true,"action":"loginctl lock-session"},
   "system.suspend": {"icon":"󰒲","label":"Suspend","aliases":["sleep"],"action":"systemctl suspend"},

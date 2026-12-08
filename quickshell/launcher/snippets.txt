@@ -1,4 +1,0 @@
-# Launcher snippets. Add one per line as `name = text`, save, done: the
-# launcher reloads this file by itself. `\n` in the text is a line break.
-# Use: type the name in the launcher (or open Snippets), Enter pastes it.
-# Open this file from the launcher with "Edit Snippets".
