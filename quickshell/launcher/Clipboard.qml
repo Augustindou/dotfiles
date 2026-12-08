@@ -364,7 +364,7 @@ Item {
     root.copySelected(row)
   }
 
-  // Enter pastes into the focused window, Shift+Enter only copies. Text goes
+  // Enter pastes into the focused window, Ctrl+C or Shift+Enter only copies. Text goes
   // over stdin, never through argv.
   function applySelected(row) {
     root.pasteRow(row, false)
@@ -561,6 +561,9 @@ Item {
             if (root.filterText) root.setFilter("")
             else root.close()
             event.accepted = true
+          } else if (Util.copiesSelection(event)) {
+            if (root.cursorActive) root.copyIndex(root.selectedIndex)
+            event.accepted = true
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))
             event.accepted = true
@@ -587,8 +590,7 @@ Item {
             root.selectAbsolute(displayModel.count - 1)
             event.accepted = true
           } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            if (root.cursorActive && (event.modifiers & Qt.ShiftModifier)) root.copyIndex(root.selectedIndex)
-            else if (root.cursorActive) root.activateIndex(root.selectedIndex)
+            if (root.cursorActive) root.activateIndex(root.selectedIndex)
             else if (displayModel.count > 0) root.cursorActive = true
             event.accepted = true
           } else if (event.text && event.text.length === 1 && event.text.charCodeAt(0) >= 32 && event.text.charCodeAt(0) !== 127) {

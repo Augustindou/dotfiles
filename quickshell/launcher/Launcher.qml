@@ -385,6 +385,16 @@ Item {
     root.rebuildDisplay()
   }
 
+  // Ctrl+C or Shift+Enter on a snippet copies it instead of pasting.
+  function copyIndex(index) {
+    if (index < 0 || index >= displayModel.count) return
+    var row = displayModel.get(index)
+    if (row.kind !== "snippet") return
+    var entry = root.item(row.itemId)
+    root.finish()
+    if (entry) root.paste(entry.snippet, true)
+  }
+
   function activateIndex(index, fromPointer) {
     if (index < 0 || index >= displayModel.count) return
 
@@ -671,6 +681,9 @@ Item {
             if (root.armedId) root.disarmConfirm()
             else if (root.filterText) root.setFilter("")
             else root.cancel()
+            event.accepted = true
+          } else if (Util.copiesSelection(event)) {
+            if (root.cursorActive) root.copyIndex(root.selectedIndex)
             event.accepted = true
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))

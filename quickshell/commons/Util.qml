@@ -163,6 +163,13 @@ QtObject {
     return key
   }
 
+  // The pickers' "copy instead of paste" keys: Ctrl+C or Shift+Enter.
+  function copiesSelection(event) {
+    var mods = event.modifiers & ~Qt.KeypadModifier
+    if (event.key === Qt.Key_C) return mods === Qt.ControlModifier
+    return (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && mods === Qt.ShiftModifier
+  }
+
   function editsFilter(event, text) {
     if (!text) return false
     // Alt/Meta-modified sequences belong to other shortcuts — never edit here.

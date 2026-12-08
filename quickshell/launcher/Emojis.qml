@@ -149,16 +149,17 @@ Item {
     root.rebuildDisplay()
   }
 
-  function activateIndex(index) {
+  function activateIndex(index, copyOnly) {
     if (index < 0 || index >= root.filteredEmojis.length) return
-    root.applySelected(root.filteredEmojis[index].e)
+    root.applySelected(root.filteredEmojis[index].e, copyOnly)
   }
 
-  function applySelected(emoji) {
+  // Enter: copied, then pasted into the focused window with Shift+Insert.
+  // Ctrl+C or Shift+Enter (copyOnly): only copied.
+  function applySelected(emoji, copyOnly) {
     if (!emoji) return
     root.dismiss()
-    // Copied, then pasted into the focused window with Shift+Insert.
-    Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | "$0"', root.pasteScript, emoji])
+    Quickshell.execDetached(["sh", "-c", 'printf %s "$1" | "$0" ' + (copyOnly ? "--copy-only" : ""), root.pasteScript, emoji])
   }
 
   PointerMoveGate {
@@ -218,6 +219,9 @@ Item {
           if (event.key === Qt.Key_Escape) {
             if (root.filterText) root.setFilter("")
             else root.dismiss()
+            event.accepted = true
+          } else if (Util.copiesSelection(event)) {
+            if (root.cursorActive) root.activateIndex(root.selectedIndex, true)
             event.accepted = true
           } else if (Util.editsFilter(event, root.filterText)) {
             root.setFilter(Util.editedFilter(event, root.filterText))
