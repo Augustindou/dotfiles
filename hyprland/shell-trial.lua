@@ -49,6 +49,9 @@ function M.after()
 		hl.exec_cmd(o.launch("qs"))
 		hl.exec_cmd(o.launch("hypridle -c " .. dotfiles .. "/hypr/hypridle.conf"))
 		hl.exec_cmd("systemctl --user start hyprpolkitagent")
+		-- Omarchy's lock-before-suspend asks Omarchy's shell to lock, waits 12s
+		-- for it, then warns "left unlocked". hypridle locks ours instead.
+		hl.exec_cmd("systemctl --user stop omarchy-sleep-lock.service")
 	end)
 
 	local function qs(call)
