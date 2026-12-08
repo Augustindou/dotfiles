@@ -66,6 +66,7 @@ function M.after()
 	o.rebind("SUPER + CTRL + V", "Clipboard history", qs("clipboard"))
 	o.rebind("CTRL + ALT + SPACE", "Emojis", qs("emojis"))
 	o.rebind("SUPER + CTRL + E", "Emojis", qs("emojis"))
+	o.rebind("ALT + SHIFT + P", "Snippets", qs("menu snippets"))
 
 	-- Panels
 	o.rebind("SUPER + CTRL + A", "Audio", qs("audio"))

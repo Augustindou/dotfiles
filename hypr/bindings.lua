@@ -28,13 +28,15 @@ bind("SUPER + SHIFT + F", app(apps.files))
 bind("CTRL + SHIFT + SPACE", app(apps.passwords))
 bind("ALT + SHIFT + SPACE", app(apps.passwords))
 
--- Launcher, clipboard history, emojis
+-- Launcher, clipboard history, emojis, snippets
 bind("SUPER + SPACE", run(apps.launcher))
 bind("ALT + SPACE", run(apps.launcher))
 bind("SUPER + SHIFT + O", run(apps.clipboard))
 bind("ALT + SHIFT + O", run(apps.clipboard))
 bind("CTRL + ALT + SPACE", run(apps.emojis))
 bind("SUPER + ESCAPE", run(apps.system_menu))
+bind("SUPER + SHIFT + P", run(apps.snippets))
+bind("ALT + SHIFT + P", run(apps.snippets))
 
 -- Windows
 bind("SUPER + Q", dsp.window.close())

@@ -28,6 +28,7 @@ M.launcher = shell("launcher")
 M.system_menu = shell("menu system")
 M.clipboard = shell("clipboard")
 M.emojis = shell("emojis")
+M.snippets = shell("menu snippets")
 M.displays = shell("displays")
 
 return M

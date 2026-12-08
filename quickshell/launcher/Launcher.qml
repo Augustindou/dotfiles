@@ -110,8 +110,9 @@ Item {
     Quickshell.execDetached(["sh", "-c", command])
   }
 
+  // Snippets always show their text under the name.
   function showsDetail(itemId, detail) {
-    return !!detail && (!!root.filterText || itemId === root.armedId)
+    return !!detail && (!!root.filterText || itemId === root.armedId || itemId.indexOf("snippets.") === 0)
   }
 
   function rowHeightForDetail(itemId, detail) {

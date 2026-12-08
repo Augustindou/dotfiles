@@ -201,6 +201,8 @@ function matchesQuery(entry, query) {
     if (!terms[i]) continue
     if (nameText.indexOf(terms[i]) >= 0) continue
     if (termInSearchWords(terms[i], descriptionText)) continue
+    // A snippet's text matches anywhere, not only on whole words.
+    if (entry.kind === "snippet" && descriptionText.indexOf(terms[i]) >= 0) continue
     return false
   }
 
@@ -226,6 +228,7 @@ function searchScore(items, entry, query, uses) {
   else if (label.indexOf(needle) >= 0) score = 30
   else if (nameText.indexOf(needle) >= 0) score = 40
   else if (descriptionTextMatches(needle, descriptionText)) score = 60
+  else if (entry.kind === "snippet" && descriptionText.indexOf(needle) >= 0) score = 60
 
   if (entry.kind === "app") score -= 5 + usageBonus(uses)
 
