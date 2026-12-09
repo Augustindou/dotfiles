@@ -31,6 +31,54 @@ local function displays(gone)
 	return internal, external
 end
 
+-- Connector -> identity for the monitors plugged in now.
+local current = {}
+
+-- Each connected monitor's identity (make, model and serial), keyed by
+-- connector, as Omarchy's monitor-workspaces.lua names it. monitor-settings.lua
+-- keys the monitor panel's saved choices by it. Two monitors that report the
+-- same are told apart with " #2", " #3"..., and keep that while plugged in.
+function M.identities()
+	local monitors = {}
+	for _, monitor in ipairs(hl.get_monitors()) do
+		if not monitor.is_mirror then
+			monitors[#monitors + 1] = monitor
+		end
+	end
+
+	local function described(monitor)
+		local description = monitor.description or ""
+		return description ~= "" and description or monitor.name
+	end
+
+	local identities, taken = {}, {}
+	for _, monitor in ipairs(monitors) do
+		local identity = current[monitor.name]
+		if identity and not taken[identity] and identity:gsub(" #%d+$", "") == described(monitor) then
+			identities[monitor.name] = identity
+			taken[identity] = true
+		end
+	end
+
+	table.sort(monitors, function(left, right)
+		return left.name < right.name
+	end)
+	for _, monitor in ipairs(monitors) do
+		if not identities[monitor.name] then
+			local identity, count = described(monitor), 1
+			while taken[identity] do
+				count = count + 1
+				identity = described(monitor) .. " #" .. count
+			end
+			identities[monitor.name] = identity
+			taken[identity] = true
+		end
+	end
+
+	current = identities
+	return identities
+end
+
 local function contains(list, id)
 	for _, value in ipairs(list) do
 		if value == id then
