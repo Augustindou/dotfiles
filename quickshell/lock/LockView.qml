@@ -130,7 +130,6 @@ Item {
       blur: 1.0
       blurMax: 64
       blurMultiplier: 1.25
-      brightness: -0.25
     }
 
     MouseArea {
