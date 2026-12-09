@@ -7,14 +7,21 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.SystemTray
 import qs
+import qs.ui
 
 Row {
     id: root
 
     spacing: 2
 
+    // The bar's screen name, for the menu (one per bar).
+    required property string screenName
+
     TrayMenu {
         id: menu
+        bar: BarContext
+        screenName: root.screenName
+        fallbackAnchor: root
     }
 
     Repeater {
@@ -26,12 +33,32 @@ Row {
             required property SystemTrayItem modelData
 
             readonly property bool symbolic: String(modelData.icon).indexOf("-symbolic") >= 0
+            readonly property var barWindow: QsWindow.window
+
+            // Left or right click: the menu, or the app's own action.
+            function press() {
+                if (modelData.hasMenu) {
+                    menu.toggleFor(entry, modelData);
+                } else {
+                    menu.close();
+                    modelData.activate();
+                }
+            }
+
+            // An open panel covers the bar and forwards clicks on it here.
+            function triggerPress(button) {
+                if (button === Qt.MiddleButton) modelData.secondaryActivate();
+                else press();
+            }
+
+            Component.onCompleted: BarContext.registerClickTarget(entry)
+            Component.onDestruction: BarContext.unregisterClickTarget(entry)
 
             // Same width as a pill with only an icon.
             implicitWidth: Theme.iconSize + 2 * Theme.padding
             implicitHeight: Theme.pillHeight
             radius: Theme.radius
-            color: mouse.containsMouse || menu.openFor === entry ? Theme.selection : "transparent"
+            color: mouse.containsMouse || (menu.opened && menu.openFor === entry) ? Theme.selection : "transparent"
 
             Image {
                 id: icon
@@ -63,16 +90,7 @@ Row {
                 cursorShape: Qt.PointingHandCursor
                 acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
 
-                onClicked: event => {
-                    const item = entry.modelData;
-                    if (event.button === Qt.MiddleButton) {
-                        item.secondaryActivate();
-                    } else if (item.hasMenu) {
-                        menu.toggle(entry, item);
-                    } else {
-                        item.activate();
-                    }
-                }
+                onClicked: event => entry.triggerPress(event.button)
 
                 onWheel: event => {
                     wheelAccumulator += event.angleDelta.y;

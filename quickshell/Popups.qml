@@ -6,6 +6,7 @@ pragma Singleton
 //   Popups.toggle("wifi", pill)  from a pill click: the panel on that pill's screen
 //   Popups.toggle("wifi")        from a key / IPC: the panel on the focused screen
 //   Popups.close()
+//   Popups.openLauncher()        the launcher's menus (shell.qml opens it)
 //
 // Names: "wifi", "bluetooth", "audio", "battery", "displays". Only one panel is open at
 // a time (ui/BarContext.qml closes the previous one).
@@ -47,5 +48,11 @@ Singleton {
 
     function close() {
         BarContext.closeAll();
+    }
+
+    signal launcherRequested
+
+    function openLauncher() {
+        launcherRequested();
     }
 }

@@ -124,7 +124,16 @@ ShellRoot {
     //   qs ipc call shell lock
     //   qs ipc call shell toggleBar
     //   qs ipc call shell reload
+    // The OS logo in the bar.
+    Connections {
+        target: Popups
+        function onLauncherRequested() {
+            ipc.launcher();
+        }
+    }
+
     IpcHandler {
+        id: ipc
         target: "shell"
 
         function wifi(): void {

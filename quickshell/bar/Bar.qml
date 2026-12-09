@@ -1,5 +1,5 @@
 // The top bar of one screen.
-// Left: workspaces. Center: clock. Right: tray icons, then status pills.
+// Left: OS logo, workspaces. Center: clock. Right: tray icons, then status pills.
 
 import QtQuick
 import Quickshell
@@ -91,10 +91,17 @@ PanelWindow {
         screenName: root.screen.name
     }
 
-    Workspaces {
-        screen: root.screen
+    OsLogo {
+        id: osLogo
         anchors.left: parent.left
         anchors.leftMargin: Theme.spacing
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
+    Workspaces {
+        screen: root.screen
+        anchors.left: osLogo.right
+        anchors.leftMargin: 2
         anchors.verticalCenter: parent.verticalCenter
     }
 
@@ -111,6 +118,7 @@ PanelWindow {
 
         Tray {
             anchors.verticalCenter: parent.verticalCenter
+            screenName: root.screen.name
         }
         Volume {
             id: volumePill
