@@ -1,4 +1,4 @@
-// Bluetooth pill: off / on / connected (with the device name, or a count).
+// Bluetooth pill: off / on / connected, as an icon only.
 // Hidden when the machine has no Bluetooth adapter.
 // Click: the Bluetooth popup.
 
@@ -23,15 +23,6 @@ Pill {
         return Icons.bluetooth;
     }
     iconColor: BluetoothService.enabled ? Theme.foreground : Theme.muted
-    label: {
-        if (connected.length === 1) {
-            return BluetoothService.name(connected[0]);
-        }
-        if (connected.length > 1) {
-            return connected.length + " devices";
-        }
-        return "";
-    }
 
     onClicked: Popups.toggle("bluetooth", pill)
 }
