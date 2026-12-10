@@ -10,8 +10,11 @@ Pill {
 
     visible: AudioService.ready
 
-    icon: Icons.volume(Math.round(AudioService.volume * 100), AudioService.muted)
-    iconColor: AudioService.muted ? Theme.muted : Theme.foreground
+    readonly property int percent: Math.round(AudioService.volume * 100)
+
+    // 0% looks the same as muted.
+    icon: Icons.volume(percent, AudioService.muted)
+    iconColor: AudioService.muted || percent <= 0 ? Theme.muted : Theme.foreground
 
     onClicked: Popups.toggle("audio", pill)
     onRightClicked: AudioService.toggleMute()

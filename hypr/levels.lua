@@ -56,7 +56,8 @@ function M.volume(direction)
 	return function()
 		local current = volume()
 		if current then
-			hl.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. snap(current, direction, 0) .. "%")
+			-- Changing the volume unmutes.
+			hl.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ 0; wpctl set-volume @DEFAULT_AUDIO_SINK@ " .. snap(current, direction, 0) .. "%")
 		end
 	end
 end

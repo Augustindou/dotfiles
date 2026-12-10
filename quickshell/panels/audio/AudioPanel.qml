@@ -419,6 +419,7 @@ Panel {
     if (!volumeSink || !volumeSink.audio) return outputVolume
     var volume = Math.max(0, Math.min(1, v))
     volumeSink.audio.volume = volume
+    volumeSink.audio.muted = false // changing the volume unmutes
     return volume
   }
 

@@ -51,6 +51,7 @@ Singleton {
             return;
         }
         sink.audio.volume = Math.max(0, Math.min(Config.volumeMax, value));
+        sink.audio.muted = false; // changing the volume unmutes
     }
 
     function changeVolume(delta) {
