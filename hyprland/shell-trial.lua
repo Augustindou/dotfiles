@@ -56,7 +56,12 @@ function M.after()
 
 	-- The screen recording's camera (bin/shell-screenrecord places it).
 	hl.window_rule({ match = { class = "^shell-camera$" }, float = true, pin = true, no_initial_focus = true })
-	hl.window_rule({ match = { class = "^shell-camera$" }, ["hyprbars:no_bar"] = true })
+
+	-- No title bars on floating windows (Omarchy's hyprbars plugin): their
+	-- buttons are for the mouse, the keys do the same.
+	if hl.plugin and hl.plugin.hyprbars then
+		hl.config({ plugin = { hyprbars = { enabled = false } } })
+	end
 
 	local function qs(call)
 		return "qs ipc call shell " .. call
