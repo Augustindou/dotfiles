@@ -109,8 +109,9 @@ bind("SUPER + X", clipboard("X", false))
 bind("SUPER + comma", run("qs ipc call shell dismissNotification"))
 bind("SUPER + SHIFT + comma", run("qs ipc call shell dismissAllNotifications"))
 
--- Screenshot, displays panel
+-- Screenshot, screen recording, displays panel
 bind("PRINT", app(apps.screenshot))
+bind("ALT + PRINT", run(apps.record))
 bind("ALT + SHIFT + code:13", app(apps.screenshot))
 bind("XF86Display", run(apps.displays))
 

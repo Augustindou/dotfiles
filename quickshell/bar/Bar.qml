@@ -1,5 +1,5 @@
 // The top bar of one screen.
-// Left: OS logo, workspaces. Center: clock. Right: tray icons, then status pills.
+// Left: OS logo, workspaces. Center: clock, with toggles on its left. Right: tray icons, then status pills.
 
 import QtQuick
 import Quickshell
@@ -108,6 +108,12 @@ PanelWindow {
     Clock {
         id: clock
         anchors.centerIn: parent
+    }
+
+    Toggles {
+        anchors.right: clock.left
+        anchors.rightMargin: Theme.spacing
+        anchors.verticalCenter: parent.verticalCenter
     }
 
     Row {

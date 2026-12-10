@@ -24,6 +24,9 @@ Singleton {
     readonly property string monitor: "\u{f0379}"
     readonly property string laptop: "\u{f0322}"
 
+    readonly property string record: "\u{f0ec2}" // record-circle
+    readonly property string coffee: "\u{f0176}"
+
     readonly property string workspaceShown: "\u{f14fb}"
 
     // Wi-Fi signal, percent 0..100.

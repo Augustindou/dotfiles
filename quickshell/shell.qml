@@ -39,6 +39,7 @@ import qs.launcher
 import qs.osd
 import qs.notifications
 import qs.lock
+import qs.services
 
 ShellRoot {
     id: root
@@ -102,6 +103,16 @@ ShellRoot {
             clipboardWindow.open("{}");
         } else if (name === "emojis") {
             emojiWindow.open("{}");
+        } else if (name === "awake") {
+            AwakeService.toggle();
+        } else if (name === "record") {
+            RecordingService.start([]);
+        } else if (name === "record-audio") {
+            RecordingService.start(["--desktop-audio"]);
+        } else if (name === "record-mic") {
+            RecordingService.start(["--desktop-audio", "--microphone"]);
+        } else if (name === "record-stop") {
+            RecordingService.stop();
         } else {
             Popups.toggle(name);
         }
@@ -121,14 +132,16 @@ ShellRoot {
     //   qs ipc call shell close
     //   qs ipc call shell dismissNotification   (also dismissAllNotifications,
     //                                            notificationHistory, toggleDnd)
+    //   qs ipc call shell record      (stop recording, or the Record menu)
+    //   qs ipc call shell toggleAwake
     //   qs ipc call shell lock
     //   qs ipc call shell toggleBar
     //   qs ipc call shell reload
-    // The OS logo in the bar.
+    // The OS logo and the record button in the bar.
     Connections {
         target: Popups
-        function onLauncherRequested() {
-            ipc.launcher();
+        function onLauncherRequested(menu) {
+            ipc.menu(menu);
         }
     }
 
@@ -225,6 +238,21 @@ ShellRoot {
         function toggleDnd(): string {
             notifications.doNotDisturb = !notifications.doNotDisturb;
             return notifications.doNotDisturb ? "on" : "off";
+        }
+
+        function record(): void {
+            Popups.toggleRecording();
+        }
+
+        // From bin/shell-screenrecord, when a recording starts or ends.
+        function refreshRecording(): void {
+            RecordingService.refresh();
+        }
+
+        // Stay awake: no automatic lock or screen off. Returns "on" or "off".
+        function toggleAwake(): string {
+            AwakeService.toggle();
+            return AwakeService.enabled ? "on" : "off";
         }
 
         // hypridle's lock_cmd and SUPER+CTRL+L. Returns "ok", "locked"

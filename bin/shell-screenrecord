@@ -1,0 +1,115 @@
+#!/usr/bin/env bash
+
+# Records the screen to ~/Videos. Used by the shell (services/RecordingService.qml).
+# Based on Omarchy's omarchy-capture-screenrecording (MIT,
+# github.com/omacom/omarchy), without the webcam and the wf-recorder fallback.
+# Needs gpu-screen-recorder, slurp, ffmpeg, jq, notify-send.
+#
+#   shell-screenrecord start [--desktop-audio] [--microphone]
+#       Pick a region (drag), a window or a screen (click), then record. Runs
+#       until the recording is stopped and saved.
+#   shell-screenrecord stop
+#   shell-screenrecord status     exit 0 while recording
+
+runtime=${XDG_RUNTIME_DIR:?}
+pid_file=$runtime/shell-screenrecord.pid
+
+# The running recorder's pid, checked so a stale file never hits another process.
+recorder() {
+  local pid
+  pid=$(cat "$pid_file" 2>/dev/null) || return 1
+  [[ $pid =~ ^[0-9]+$ && $(cat "/proc/$pid/comm" 2>/dev/null) == gpu-screen-reco* ]] || return 1
+  echo "$pid"
+}
+
+refresh_bar() {
+  qs ipc call shell refreshRecording >/dev/null 2>&1
+}
+
+# Every screen and every window on a visible workspace, as "X,Y WxH NAME"
+# (NAME: the screen's, or "window"). Clicking picks the smallest under the pointer.
+targets() {
+  local monitors
+  monitors=$(hyprctl monitors -j)
+  jq -r '.[] | select((.mirrorOf // "none") == "none")
+    | (if .transform % 2 == 1 then [.height, .width] else [.width, .height] end) as [$w, $h]
+    | "\(.x),\(.y) \($w / .scale | floor)x\($h / .scale | floor) \(.name)"' <<<"$monitors"
+  hyprctl clients -j | jq -r --argjson ws "$(jq -c '[.[].activeWorkspace.id]' <<<"$monitors")" \
+    '.[] | select(.hidden != true and (.workspace.id | IN($ws[])))
+    | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1]) window"'
+}
+
+start() {
+  local audio="" arg
+  for arg in "$@"; do
+    case $arg in
+    --desktop-audio) audio+="${audio:+|}default_output" ;;
+    --microphone) audio+="${audio:+|}default_input" ;;
+    esac
+  done
+
+  # One picker or recording at a time.
+  exec 9>"$runtime/shell-screenrecord.lock"
+  flock -n 9 || exit 1
+
+  local x y w h name
+  read -r x y w h name < <(targets | slurp -f '%x %y %w %h %l' 9>&-)
+  [[ -n $h ]] || exit 1 # cancelled
+  ((w >= 10 && h >= 10)) || exit 1
+
+  local capture=(-w "${w}x${h}+${x}+${y}")
+  [[ -n $name && $name != window ]] && capture=(-w "$name")
+  # One mixed track: most players only play one.
+  local audio_args=()
+  [[ -n $audio ]] && audio_args=(-a "$audio" -ac aac)
+
+  local dir file log=$runtime/shell-screenrecord.log
+  dir=$(xdg-user-dir VIDEOS 2>/dev/null)
+  [[ -n $dir && $dir != "$HOME" ]] || dir=$HOME/Videos
+  mkdir -p "$dir"
+  file=$dir/screenrecording-$(date +%Y-%m-%d_%H-%M-%S).mp4
+
+  # setsid: Ctrl+C or the launcher going away must not cut the file short.
+  setsid gpu-screen-recorder "${capture[@]}" -k auto -f 60 -fm cfr -fallback-cpu-encoding yes \
+    "${audio_args[@]}" -o "$file" 9>&- >"$log" 2>&1 &
+  local pid=$!
+  echo "$pid" >"$pid_file"
+  while kill -0 "$pid" 2>/dev/null && [[ ! -s $file ]]; do sleep 0.1; done
+  refresh_bar
+
+  wait "$pid"
+  rm -f "$pid_file"
+  refresh_bar
+
+  if [[ ! -s $file ]]; then
+    rm -f "$file"
+    notify-send -u critical "Screen recording failed" "$(tail -n 2 "$log")"
+    exit 1
+  fi
+  finalize "$file"
+  notify-send "Screen recording saved" "${file/#$HOME/\~}"
+}
+
+# Index at the front, so browsers play it while downloading. With sound: mute
+# the pop of the capture opening, then even out the loudness.
+finalize() {
+  local file=$1 processed=${1%.mp4}-processed.mp4 filter=()
+  if ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$file" | grep -q audio; then
+    filter=(-c:a aac -ar 48000 -af "volume=enable='lt(t,0.4)':volume=0,afade=t=in:st=0.4:d=0.05,loudnorm=I=-14:TP=-1.5:LRA=11")
+  fi
+  if ffmpeg -nostdin -y -loglevel quiet -i "$file" -c copy "${filter[@]}" -movflags +faststart "$processed"; then
+    mv "$processed" "$file"
+  else
+    rm -f "$processed" # keep the recording as it was
+  fi
+}
+
+case ${1:-} in
+start) start "${@:2}" ;;
+stop) pid=$(recorder) && kill -INT "$pid" ;; # INT: saves the file
+status) recorder >/dev/null ;;
+*)
+  echo "usage: shell-screenrecord start [--desktop-audio] [--microphone] | stop | status" >&2
+  exit 2
+  ;;
+esac

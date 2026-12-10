@@ -7,6 +7,7 @@ pragma Singleton
 //   Popups.toggle("wifi")        from a key / IPC: the panel on the focused screen
 //   Popups.close()
 //   Popups.openLauncher()        the launcher's menus (shell.qml opens it)
+//   Popups.toggleRecording()     stop recording, or the launcher's Record menu
 //
 // Names: "wifi", "bluetooth", "audio", "battery", "displays". Only one panel is open at
 // a time (ui/BarContext.qml closes the previous one).
@@ -15,6 +16,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Hyprland
 import qs.ui
+import qs.services
 
 Singleton {
     id: root
@@ -50,9 +52,18 @@ Singleton {
         BarContext.closeAll();
     }
 
-    signal launcherRequested
+    signal launcherRequested(string menu)
 
     function openLauncher() {
-        launcherRequested();
+        launcherRequested("root");
+    }
+
+    // Stops the recording, or asks what to record (the launcher's menu).
+    function toggleRecording() {
+        if (RecordingService.recording) {
+            RecordingService.stop();
+        } else {
+            launcherRequested("capture.record");
+        }
     }
 }

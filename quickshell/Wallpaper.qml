@@ -4,6 +4,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import qs.services
 
 PanelWindow {
     id: root
@@ -24,6 +25,12 @@ PanelWindow {
     WlrLayershell.namespace: "shell-wallpaper"
 
     color: Theme.darkerBackground // shown while the image loads, or if it is missing
+
+    // Stay awake. Here because this window is always there, unlike the bar.
+    IdleInhibitor {
+        window: root
+        enabled: AwakeService.enabled
+    }
 
     Image {
         anchors.fill: parent

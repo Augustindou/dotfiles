@@ -84,7 +84,7 @@ Keep my existing files (`input`, `looknfeel`, `monitors`, `workspaces`,
   - [ ] universal copy/paste/cut (SUPER+C/V/X) if I still want them
   - [ ] keys for the shell: launcher, clipboard, emojis, Wi-Fi / Bluetooth / audio / display popups, lock
 - [ ] Look: gaps 4, rounding 8, no gaps/borders on single window, Ristretto colors for borders
-- [ ] Idle + night light: hypridle, hyprsunset (config exists)
+- [ ] Idle + night light: hypridle, hyprsunset (config exists). Stay awake: toggle left of the clock
 - [ ] Gestures: 3-finger horizontal workspace swipe (laptop)
 - [ ] Stopgaps until Quickshell replaces them: waybar, walker, mako, hyprlock, cliphist, nmtui/bluetui/wiremix in a floating terminal, nwg-displays
 
@@ -140,7 +140,7 @@ rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copyin
   - [ ] emojis + icons (Nerd Font glyphs), own direct shortcut too
   - [ ] snippets: text expansions from ~/.local/share/shell/snippets.txt (outside the public repo) (new, didn't have this on Linux)
   - [ ] Wi-Fi / Bluetooth / audio / display commands that open the same popups as the pills
-  - [ ] later: actions (Zen little window, Spotify controls, screen recording, …)
+  - [ ] later: actions (Zen little window, Spotify controls, …)
 - [x] 8. Lock screen (PAM; fingerprint on the laptop only) (retires hyprlock)
 - [ ] 9. **Dynamic island**: a pill in the bar's center with states and morph animation (springs). Status pills move into it (hidden until opened), then popups, OSD, toasts and the launcher move from their own windows into it, one at a time
 
@@ -197,7 +197,7 @@ From the quiz (2026-12-04). App → why / what I need from it.
 - Containers (Docker/Podman, lazydocker, gitlab-runner)
 - Android Studio, JDK 21, Kotlin
 - gcloud, Postgres/MariaDB clients, litecli
-- Screen recording, Loom-style (+ webcam overlay; Monologue only makes sense combined with this)
+- Webcam overlay for screen recording, Loom-style (recording itself is done: ALT+PRINT; Monologue only makes sense combined with this)
 - Launcher actions (Zen, Spotify)
 - Notification history, bar tray
 

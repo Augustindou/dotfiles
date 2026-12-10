@@ -33,6 +33,9 @@ in
   services.udisks2.enable = true;
   services.gvfs.enable = true;
 
+  # Screen recording (bin/shell-screenrecord), with the setcap wrapper it needs.
+  programs.gpu-screen-recorder.enable = true;
+
   programs._1password.enable = true;
   programs._1password-gui = {
     enable = true;
@@ -55,6 +58,10 @@ in
     pulseaudio # pactl
     util-linux # rfkill
     wl-clipboard
+    # Screen recording, with gpu-screen-recorder above
+    slurp
+    ffmpeg
+    xdg-user-dirs
     # Launcher: calculator, pasting into windows
     libqalculate
     wtype

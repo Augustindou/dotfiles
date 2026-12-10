@@ -6,8 +6,9 @@
   // IDs are object keys; dotted IDs make the tree (capture.screenshot sits
   // under capture). An entry with "action" runs it, one without opens a
   // submenu. "shell:<name>" opens one of this shell's own windows: wifi,
-  // bluetooth, audio, battery, displays, clipboard, emojis. Other actions run
-  // with sh -c. Optional: aliases (extra search words), description,
+  // bluetooth, audio, battery, displays, clipboard, emojis; or does one of
+  // its actions: awake, record, record-audio, record-mic, record-stop. Other
+  // actions run with sh -c. Optional: aliases (extra search words), description,
   // confirm (true: Enter twice), important (wins ties in search).
   // "apps" and "snippets" are filled by the launcher itself.
 
@@ -20,6 +21,11 @@
   "system": {"icon":"󰌢","label":"System","aliases":["power"]},
 
   "capture.screenshot": {"icon":"󰹑","label":"Screenshot","description":"Drag a region, click a window, or click for the whole screen","action":"uwsm app -- omasnap"},
+  "capture.record": {"icon":"󰻂","label":"Record Screen","aliases":["screenrecord","recording","video"]},
+  "capture.stop": {"icon":"󰓛","label":"Stop Recording","aliases":["screenrecord"],"action":"shell:record-stop"},
+  "capture.record.silent": {"icon":"󰖁","label":"No Audio","description":"Drag a region, click a window, or click for the whole screen","action":"shell:record"},
+  "capture.record.audio": {"icon":"󰕾","label":"Desktop Audio","action":"shell:record-audio"},
+  "capture.record.mic": {"icon":"󰍬","label":"Desktop + Mic","aliases":["microphone"],"action":"shell:record-mic"},
   "capture.color": {"icon":"󰃉","label":"Color Picker","aliases":["hyprpicker","eyedropper"],"action":"hyprpicker -a"},
 
   "settings.wifi": {"icon":"󰖩","label":"Wi-Fi","aliases":["network","wlan"],"action":"shell:wifi"},
@@ -30,6 +36,7 @@
   "settings.snippets": {"icon":"󰅪","label":"Edit Snippets","aliases":["add snippet","new snippet"],"action":"mkdir -p ~/.local/share/shell && uwsm app -- ghostty --class=TUI.float -e nvim ~/.local/share/shell/snippets.txt"},
 
   "system.lock": {"icon":"󰌾","label":"Lock","important":true,"action":"loginctl lock-session"},
+  "system.awake": {"icon":"󰅶","label":"Stay Awake","aliases":["caffeine","idle"],"description":"On or off: no automatic lock or screen off","action":"shell:awake"},
   "system.suspend": {"icon":"󰒲","label":"Suspend","aliases":["sleep"],"action":"systemctl suspend"},
   "system.logout": {"icon":"󰍃","label":"Log Out","aliases":["logout"],"confirm":true,"action":"uwsm stop"},
   "system.reboot": {"icon":"󰜉","label":"Reboot","aliases":["restart"],"confirm":true,"action":"systemctl reboot"},

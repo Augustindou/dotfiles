@@ -30,5 +30,6 @@ M.clipboard = shell("clipboard")
 M.emojis = shell("emojis")
 M.snippets = shell("menu snippets")
 M.displays = shell("displays")
+M.record = shell("record") -- stop recording, or the Record menu
 
 return M
