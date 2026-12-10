@@ -14,7 +14,7 @@ Singleton {
     readonly property string script: Quickshell.shellPath("../bin/shell-screenrecord")
     property bool recording: false
 
-    // options: "--desktop-audio", "--microphone"
+    // options: "--desktop-audio", "--microphone", "--camera"
     function start(options) {
         Quickshell.execDetached([script, "start"].concat(options));
     }

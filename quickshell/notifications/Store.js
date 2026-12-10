@@ -2,6 +2,7 @@
 // Pure functions over notifications: what to keep from one, read defensively
 // from an arbitrary sender. Dropped: persistence to disk, code / link
 // detection, duplicate merging, Omarchy's own hints.
+// Actions are kept as a JSON list of [identifier, label] pairs: the buttons.
 .pragma library
 .import "Security.js" as Security
 .import "Markup.js" as Markup
@@ -41,13 +42,27 @@ function snapshot(n, key, urgencyEnum) {
     image: img,
     urgency: typeof n.urgency === "number" ? n.urgency : urgencyEnum.Normal,
     expireTimeout: expire,
+    actions: buttons(n.actions),
     ts: Date.now() / 1000
   })
 }
 
+// The sender's actions other than "default" (that one is the card's click),
+// as JSON [[identifier, label], ...]. At most four, labels kept short.
+function buttons(actions) {
+  var out = []
+  var list = actions || []
+  for (var i = 0; i < Math.min(list.length, Security.MAX_ACTIONS) && out.length < 4; i++) {
+    var id = Security.bounded(String(list[i].identifier || ""), Security.MAX_ACTION_ID)
+    var label = Security.bounded(String(list[i].text || ""), 48)
+    if (id && id !== "default" && label) out.push([id, label])
+  }
+  return out.length ? JSON.stringify(out) : ""
+}
+
 // The fields an in-place update (replaces_id) must write through to the row.
 var ROLES = ["originalId", "senderPid", "transient", "app", "appIcon", "summary", "body", "bodyRich",
-             "image", "urgency", "expireTimeout", "duration", "ts"]
+             "image", "urgency", "expireTimeout", "duration", "ts", "actions"]
 
 function applyTo(model, index, row) {
   var current = model.get(index)
@@ -62,7 +77,8 @@ function applyTo(model, index, row) {
 // row goes through normalise() and carries every field.
 var SHAPE = {
   key: "", originalId: 0, senderPid: 0, transient: false, app: "", appIcon: "", summary: "", body: "",
-  bodyRich: "", image: "", urgency: 1, expireTimeout: 0, duration: 0, ts: 0, restored: false
+  bodyRich: "", image: "", urgency: 1, expireTimeout: 0, duration: 0, ts: 0, restored: false,
+  actions: ""
 }
 
 function normalise(row) {
@@ -91,6 +107,7 @@ function restored(entry, key) {
   var row = normalise(entry)
   row.key = key
   if (QSIMAGE.test(row.image)) row.image = ""
+  row.actions = ""
   row.duration = row.urgency === 2 ? 0 : RESTORE_GRACE
   row.restored = true
   return row

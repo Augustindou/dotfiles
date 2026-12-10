@@ -111,6 +111,8 @@ ShellRoot {
             RecordingService.start(["--desktop-audio"]);
         } else if (name === "record-mic") {
             RecordingService.start(["--desktop-audio", "--microphone"]);
+        } else if (name === "record-camera") {
+            RecordingService.start(["--desktop-audio", "--microphone", "--camera"]);
         } else if (name === "record-stop") {
             RecordingService.stop();
         } else {

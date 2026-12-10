@@ -61,6 +61,7 @@ in
     # Screen recording, with gpu-screen-recorder above
     slurp
     ffmpeg
+    v4l-utils
     xdg-user-dirs
     # Launcher: calculator, pasting into windows
     libqalculate

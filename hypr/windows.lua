@@ -22,6 +22,9 @@ dialog({ title = "^(Open.*Files?|Open [Ff]older.*|Save.*Files?|Save.*As|Save|All
 hl.window_rule({ match = { class = "folio-preview" }, float = true })
 hl.window_rule({ match = { class = "omaview" }, float = true, center = true })
 
+-- The screen recording's camera (bin/shell-screenrecord places it).
+hl.window_rule({ match = { class = "^shell-camera$" }, float = true, pin = true, no_initial_focus = true })
+
 -- 1Password: keep it out of screen shares; quick access floats in the middle.
 hl.window_rule({ match = { class = "^(1[pP]assword|com\\.onepassword\\.OnePassword)$" }, no_screen_share = true })
 hl.window_rule({

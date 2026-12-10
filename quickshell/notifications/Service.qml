@@ -9,9 +9,9 @@
 // Kept from Omarchy: the defensive snapshot of each notification (Store.js),
 // the safe markup subset (Markup.js, Security.js), in-place replacement
 // (replaces_id), urgency-based lifetimes, the click (sender's default action,
-// else the sender's window), Do Not Disturb, and the history replay.
-// Dropped: stacked decks and their animation clock, keyboard mode, action
-// buttons, code copying, link / source detection, history on disk, the
+// else the sender's window), the sender's other actions as buttons, Do Not
+// Disturb, and the history replay.
+// Dropped: stacked decks and their animation clock, keyboard mode, code copying, link / source detection, history on disk, the
 // fullscreen step-aside, Omarchy's own hints.
 //
 // Driven from shell.qml's IPC (dismissNotification, dismissAllNotifications,
@@ -260,6 +260,19 @@ Item {
     closeToast(key, handled ? "" : "dismissed")
   }
 
+  // A button: the sender's action of that identifier.
+  function invokeAction(key, identifier) {
+    var ref = refs[key]
+    var actions = (ref && ref.actions) || []
+    for (var i = 0; i < Math.min(actions.length, Security.MAX_ACTIONS); i++) {
+      if (String(actions[i].identifier) === identifier) {
+        try { actions[i].invoke() } catch (e) {}
+        break
+      }
+    }
+    closeToast(key, "")
+  }
+
   // ------------------------------------------------------------- history replay
   //
   // The last few come back as restored rows: no live sender, a short grace.
@@ -341,6 +354,7 @@ Item {
           now: service.nowTick
           onExpired: service.closeToast(model.key, "expired")
           onActivated: service.activate(model.key)
+          onActionPicked: function(identifier) { service.invokeAction(model.key, identifier) }
           onDismissed: service.closeToast(model.key, "dismissed")
         }
       }

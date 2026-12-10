@@ -54,6 +54,10 @@ function M.after()
 		hl.exec_cmd("systemctl --user stop omarchy-sleep-lock.service")
 	end)
 
+	-- The screen recording's camera (bin/shell-screenrecord places it).
+	hl.window_rule({ match = { class = "^shell-camera$" }, float = true, pin = true, no_initial_focus = true })
+	hl.window_rule({ match = { class = "^shell-camera$" }, ["hyprbars:no_bar"] = true })
+
 	local function qs(call)
 		return "qs ipc call shell " .. call
 	end
@@ -65,6 +69,9 @@ function M.after()
 	o.rebind("XF86PowerOff", "System menu", qs("menu system"))
 	o.rebind("ALT + SHIFT + code:14", "Capture menu", qs("menu capture"))
 	o.rebind("ALT + PRINT", "Screen recording", qs("record"))
+	-- omasnap itself, as on NixOS: its preview has an Edit button.
+	o.rebind("PRINT", "Screenshot", "uwsm-app -- omasnap")
+	o.rebind("ALT + SHIFT + code:13", "Screenshot", "uwsm-app -- omasnap")
 	o.rebind("SUPER + SHIFT + O", "Clipboard history", qs("clipboard"))
 	o.rebind("ALT + SHIFT + O", "Clipboard history", qs("clipboard"))
 	o.rebind("SUPER + CTRL + V", "Clipboard history", qs("clipboard"))

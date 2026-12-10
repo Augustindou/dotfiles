@@ -1,7 +1,8 @@
 // Ported from Omarchy (MIT), github.com/omacom/omarchy, shell/plugins/notifications/Toast.qml
 // One notification card: icon, title, age / close mark, body. Left click
 // activates it, any other button dismisses it, hovering holds its timer and
-// opens the body. Dropped: deck placement, action buttons, codes, glyph
+// opens the body. The sender's actions (Open, Edit...) are buttons under it.
+// Dropped: deck placement, codes, glyph
 // hints, symbolic-icon tinting, right-to-left mirroring.
 
 import QtQuick
@@ -22,6 +23,7 @@ Item {
   signal expired()
   signal activated()
   signal dismissed()
+  signal actionPicked(string identifier)
 
   readonly property bool hovered: hover.hovered
   readonly property bool critical: row.urgency === 2
@@ -31,6 +33,9 @@ Item {
   readonly property color accentColor: critical ? Commons.Color.urgent
                                                : (row.urgency === 0 ? dimColor : Commons.Color.accent)
   readonly property bool hasBody: String(row.body || "").length > 0
+  readonly property var buttons: {
+    try { return row.actions ? JSON.parse(row.actions) : [] } catch (e) { return [] }
+  }
   readonly property real contentPadding: Style.space(10)
   readonly property int fade: Style.duration(150)
 
@@ -238,6 +243,44 @@ Item {
         elide: Text.ElideRight
         // Second gate: Markup already drops anchors it will not vouch for.
         onLinkActivated: function(url) { Security.openExternalUrl(url) }
+      }
+
+      Row {
+        visible: card.buttons.length > 0
+        topPadding: Style.space(5)
+        spacing: Style.space(6)
+
+        Repeater {
+          model: card.buttons
+
+          delegate: Rectangle {
+            id: button
+            required property var modelData
+            width: label.implicitWidth + Style.space(20)
+            height: label.implicitHeight + Style.space(8)
+            radius: Style.cornerRadius
+            color: buttonArea.containsMouse ? Style.hoverFillFor(card.textColor, card.accentColor, Commons.Color.urgent)
+                                            : Style.normalFillFor(card.textColor, card.accentColor, Commons.Color.urgent)
+
+            Text {
+              id: label
+              anchors.centerIn: parent
+              textFormat: Text.PlainText
+              text: button.modelData[1]
+              color: buttonArea.containsMouse ? card.textColor : card.bodyColor
+              font.family: Style.font.family
+              font.pixelSize: Style.font.body
+            }
+
+            MouseArea {
+              id: buttonArea
+              anchors.fill: parent
+              hoverEnabled: true
+              cursorShape: Qt.PointingHandCursor
+              onClicked: card.actionPicked(button.modelData[0])
+            }
+          }
+        }
       }
     }
   }

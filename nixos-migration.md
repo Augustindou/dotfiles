@@ -130,7 +130,7 @@ rewrite. My own build; Dynamite is paid, so look at it for ideas only, no copyin
   - Audio: pick output **and input** device, mute mic, volume
   - Displays: a bar pill, always shown; mirror / arrange / resolution / scale. Also on the display key (XF86Display). Never opens by itself on plug-in. Later maybe: external only / laptop only
 - [x] 5. OSD: volume / brightness
-- [x] 6. Notifications (retires mako): toasts + dismiss first; history maybe later. No actions, no DND for now
+- [x] 6. Notifications (retires mako): toasts + dismiss first; history maybe later. Action buttons (Open, Edit...) added later
 - [x] 7. **Launcher, Raycast-like** (retires walker + the Omarchy menu). One input, results from providers:
   - [ ] apps
   - [ ] system commands: lock, suspend, reboot, shutdown, logout
@@ -197,7 +197,7 @@ From the quiz (2026-12-04). App → why / what I need from it.
 - Containers (Docker/Podman, lazydocker, gitlab-runner)
 - Android Studio, JDK 21, Kotlin
 - gcloud, Postgres/MariaDB clients, litecli
-- Webcam overlay for screen recording, Loom-style (recording itself is done: ALT+PRINT; Monologue only makes sense combined with this)
+- Monologue, now that recording has the camera (Record menu: Desktop + Mic + Camera)
 - Launcher actions (Zen, Spotify)
 - Notification history, bar tray
 

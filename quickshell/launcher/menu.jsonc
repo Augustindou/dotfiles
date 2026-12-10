@@ -7,8 +7,8 @@
   // under capture). An entry with "action" runs it, one without opens a
   // submenu. "shell:<name>" opens one of this shell's own windows: wifi,
   // bluetooth, audio, battery, displays, clipboard, emojis; or does one of
-  // its actions: awake, record, record-audio, record-mic, record-stop. Other
-  // actions run with sh -c. Optional: aliases (extra search words), description,
+  // its actions: awake, record, record-audio, record-mic, record-camera,
+  // record-stop. Other actions run with sh -c. Optional: aliases (extra search words), description,
   // confirm (true: Enter twice), important (wins ties in search).
   // "apps" and "snippets" are filled by the launcher itself.
 
@@ -26,6 +26,7 @@
   "capture.record.silent": {"icon":"󰖁","label":"No Audio","description":"Drag a region, click a window, or click for the whole screen","action":"shell:record"},
   "capture.record.audio": {"icon":"󰕾","label":"Desktop Audio","action":"shell:record-audio"},
   "capture.record.mic": {"icon":"󰍬","label":"Desktop + Mic","aliases":["microphone"],"action":"shell:record-mic"},
+  "capture.record.camera": {"icon":"󰖠","label":"Desktop + Mic + Camera","aliases":["webcam"],"action":"shell:record-camera"},
   "capture.color": {"icon":"󰃉","label":"Color Picker","aliases":["hyprpicker","eyedropper"],"action":"hyprpicker -a"},
 
   "settings.wifi": {"icon":"󰖩","label":"Wi-Fi","aliases":["network","wlan"],"action":"shell:wifi"},
